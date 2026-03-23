@@ -1,0 +1,49 @@
+{
+  "passed": 0,
+  "failed": 5,
+  "tests": [
+    {
+      "test": "Login",
+      "passed": false,
+      "message": "Login request failed",
+      "data": "Request failed with status code 401",
+      "timestamp": "2026-03-20T13:47:29.289Z"
+    },
+    {
+      "test": "Clock-in Working Hours",
+      "passed": false,
+      "message": "Failed to clock in during working hours",
+      "data": {
+        "message": "Invalid token."
+      },
+      "timestamp": "2026-03-20T13:47:30.317Z"
+    },
+    {
+      "test": "Late Clock-in Warnings",
+      "passed": false,
+      "message": "Failed to test late clock-in",
+      "data": {
+        "message": "Invalid token."
+      },
+      "timestamp": "2026-03-20T13:47:31.338Z"
+    },
+    {
+      "test": "Monthly Late Count",
+      "passed": false,
+      "message": "Failed to get attendance history",
+      "data": {
+        "message": "Invalid token."
+      },
+      "timestamp": "2026-03-20T13:47:32.353Z"
+    },
+    {
+      "test": "Validation Endpoint",
+      "passed": false,
+      "message": "Validation endpoint failed",
+      "data": {
+        "message": "Invalid token."
+      },
+      "timestamp": "2026-03-20T13:47:33.373Z"
+    }
+  ]
+}

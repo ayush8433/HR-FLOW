@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pending Approvals Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>Pending Approvals Debug Test</h1>
+    <div id="status">Loading...</div>
+    <div id="requests"></div>
+    
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let adminToken = '';
+        
+        async function login() {
+            try {
+                const response = await axios.post(`${API_BASE}/auth/login`, {
+                    email: 'admin@hrflow.com',
+                    password: 'admin123'
+                });
+                adminToken = response.data.token;
+                document.getElementById('status').innerHTML = '✅ Logged in as admin';
+                await fetchPending();
+            } catch (error) {
+                document.getElementById('status').innerHTML = '❌ Login failed: ' + error.message;
+            }
+        }
+        
+        async function fetchPending() {
+            try {
+                const response = await axios.get(`${API_BASE}/leave/pending-approval`, {
+                    headers: { 'Authorization': `Bearer ${adminToken}` }
+                });
+                
+                const requests = response.data.leaves;
+                let html = `<h2>${requests.length} Pending Requests Found</h2>`;
+                
+                if (requests.length > 0) {
+                    html += '<ul>';
+                    requests.forEach((leave, index) => {
+                        html += `<li>${index + 1}. ${leave.employee?.profile?.firstName} ${leave.employee?.profile?.lastName} - ${leave.type} leave</li>`;
+                    });
+                    html += '</ul>';
+                } else {
+                    html += '<p>No pending requests found</p>';
+                }
+                
+                document.getElementById('requests').innerHTML = html;
+                document.getElementById('status').innerHTML = '✅ API call successful';
+                
+            } catch (error) {
+                document.getElementById('status').innerHTML = '❌ API failed: ' + error.message;
+                document.getElementById('requests').innerHTML = '';
+            }
+        }
+        
+        // Auto-run test
+        login();
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fix Authentication</title>
+</head>
+<body>
+    <h1>Fixing Authentication...</h1>
+    <script>
+        // Clear any existing invalid tokens
+        localStorage.removeItem('token');
+        
+        // Set the correct development token
+        localStorage.setItem('token', 'dev-token');
+        
+        console.log('Authentication fixed with dev-token');
+        alert('Authentication has been fixed. You can now close this window and refresh the main application.');
+    </script>
+</body>
+</html>

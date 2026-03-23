@@ -1,0 +1,48 @@
+{
+  "passed": 0,
+  "failed": 6,
+  "tests": [
+    {
+      "test": "Authentication",
+      "passed": false,
+      "message": "Authentication request failed",
+      "details": "Request failed with status code 401",
+      "timestamp": "2026-03-20T20:05:42.938Z"
+    },
+    {
+      "test": "Work Duration Status API",
+      "passed": false,
+      "message": "API request failed",
+      "details": "Request failed with status code 401",
+      "timestamp": "2026-03-20T20:05:42.949Z"
+    },
+    {
+      "test": "Clock In API",
+      "passed": false,
+      "message": "Clock in request failed",
+      "details": "Request failed with status code 401",
+      "timestamp": "2026-03-20T20:05:42.957Z"
+    },
+    {
+      "test": "Clock Out API",
+      "passed": false,
+      "message": "Clock out request failed",
+      "details": "Request failed with status code 401",
+      "timestamp": "2026-03-20T20:05:44.971Z"
+    },
+    {
+      "test": "Attendance History API",
+      "passed": false,
+      "message": "Attendance history API request failed",
+      "details": "Request failed with status code 401",
+      "timestamp": "2026-03-20T20:05:44.977Z"
+    },
+    {
+      "test": "Admin Dashboard API",
+      "passed": false,
+      "message": "Admin dashboard API request failed",
+      "details": "Request failed with status code 401",
+      "timestamp": "2026-03-20T20:05:44.986Z"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth Test</title>
+</head>
+<body>
+    <h1>Authentication Test</h1>
+    <button onclick="clearStorage()">Clear Local Storage</button>
+    <button onclick="checkStorage()">Check Storage</button>
+    <button onclick="testLogin()">Test Login</button>
+    <button onclick="goToApp()">Go to App</button>
+    
+    <div id="output"></div>
+    
+    <script>
+        function clearStorage() {
+            localStorage.clear();
+            document.getElementById('output').innerHTML = 'Local storage cleared';
+        }
+        
+        function checkStorage() {
+            const token = localStorage.getItem('token');
+            document.getElementById('output').innerHTML = 'Token in storage: ' + (token ? 'YES' : 'NO');
+        }
+        
+        async function testLogin() {
+            try {
+                const response = await fetch('http://localhost:5001/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@hrflow.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    document.getElementById('output').innerHTML = 'Login successful! Token stored.';
+                } else {
+                    document.getElementById('output').innerHTML = 'Login failed: ' + data.message;
+                }
+            } catch (error) {
+                document.getElementById('output').innerHTML = 'Error: ' + error.message;
+            }
+        }
+        
+        function goToApp() {
+            window.location.href = 'http://localhost:3000';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,857 @@
+{
+  "passed": 81,
+  "failed": 6,
+  "checks": [
+    {
+      "check": "Required file: backend/src/middleware/attendanceValidation.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.544Z"
+    },
+    {
+      "check": "Required file: backend/src/controllers/attendanceController.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.546Z"
+    },
+    {
+      "check": "Required file: backend/src/models/Attendance.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.546Z"
+    },
+    {
+      "check": "Required file: backend/src/routes/attendance.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\routes\\attendance.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.547Z"
+    },
+    {
+      "check": "Required file: frontend/src/components/Attendance/ClockInOutWidget.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.547Z"
+    },
+    {
+      "check": "Required file: frontend/src/components/Attendance/EmployeeAttendanceView.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.548Z"
+    },
+    {
+      "check": "Required file: frontend/src/components/Attendance/AdminAttendanceDashboard.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.548Z"
+    },
+    {
+      "check": "Required file: frontend/src/services/api.js",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\services\\api.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.549Z"
+    },
+    {
+      "check": "Backend attendanceValidation.js exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.550Z"
+    },
+    {
+      "check": "Work duration configuration added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "workDuration: {"
+      },
+      "timestamp": "2026-03-20T20:06:22.557Z"
+    },
+    {
+      "check": "9-hour minimum work duration configured",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "minimumHours: 9"
+      },
+      "timestamp": "2026-03-20T20:06:22.558Z"
+    },
+    {
+      "check": "Work duration enforcement enabled",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "enforceMinimumDuration: true"
+      },
+      "timestamp": "2026-03-20T20:06:22.559Z"
+    },
+    {
+      "check": "Work duration calculation function exists",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "calculateWorkDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.559Z"
+    },
+    {
+      "check": "Work duration validation function exists",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "validateWorkDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.560Z"
+    },
+    {
+      "check": "Work duration warnings function exists",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "generateWorkDurationWarnings"
+      },
+      "timestamp": "2026-03-20T20:06:22.560Z"
+    },
+    {
+      "check": "Enhanced clock-out validation exists",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "validateClockOutWithWorkDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.561Z"
+    },
+    {
+      "check": "Backend attendanceController.js exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.562Z"
+    },
+    {
+      "check": "Work duration validation imported",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "validateClockOutWithWorkDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.562Z"
+    },
+    {
+      "check": "Work duration calculation imported",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "calculateWorkDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.563Z"
+    },
+    {
+      "check": "Work duration validation imported",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "validateWorkDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.564Z"
+    },
+    {
+      "check": "Clock-out includes work duration validation",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "workDurationValidation"
+      },
+      "timestamp": "2026-03-20T20:06:22.564Z"
+    },
+    {
+      "check": "Minimum duration check implemented",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "isMinimumDurationMet"
+      },
+      "timestamp": "2026-03-20T20:06:22.565Z"
+    },
+    {
+      "check": "Duration shortfall calculation implemented",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "durationShortfall"
+      },
+      "timestamp": "2026-03-20T20:06:22.566Z"
+    },
+    {
+      "check": "Work duration status endpoint exists",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "getWorkDurationStatus"
+      },
+      "timestamp": "2026-03-20T20:06:22.567Z"
+    },
+    {
+      "check": "Work duration validation response included",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "workDurationValidation"
+      },
+      "timestamp": "2026-03-20T20:06:22.569Z"
+    },
+    {
+      "check": "Admin dashboard includes work duration analytics",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "workDurationAnalytics"
+      },
+      "timestamp": "2026-03-20T20:06:22.570Z"
+    },
+    {
+      "check": "Compliance rate calculation implemented",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "complianceRate"
+      },
+      "timestamp": "2026-03-20T20:06:22.571Z"
+    },
+    {
+      "check": "Incomplete shifts tracking implemented",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "incompleteShifts"
+      },
+      "timestamp": "2026-03-20T20:06:22.572Z"
+    },
+    {
+      "check": "Backend attendance routes exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\routes\\attendance.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.572Z"
+    },
+    {
+      "check": "Work duration status route added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\routes\\attendance.js",
+        "searchContent": "getWorkDurationStatus"
+      },
+      "timestamp": "2026-03-20T20:06:22.572Z"
+    },
+    {
+      "check": "Work duration endpoint path correct",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\routes\\attendance.js",
+        "searchContent": "/work-duration-status"
+      },
+      "timestamp": "2026-03-20T20:06:22.573Z"
+    },
+    {
+      "check": "Backend Attendance model exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.573Z"
+    },
+    {
+      "check": "Work duration schema field added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "workDuration: {"
+      },
+      "timestamp": "2026-03-20T20:06:22.573Z"
+    },
+    {
+      "check": "Work duration warnings schema field added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "workDurationWarnings:"
+      },
+      "timestamp": "2026-03-20T20:06:22.573Z"
+    },
+    {
+      "check": "Duration hours field added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "durationHours:"
+      },
+      "timestamp": "2026-03-20T20:06:22.574Z"
+    },
+    {
+      "check": "Minimum duration met field added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "isMinimumDurationMet:"
+      },
+      "timestamp": "2026-03-20T20:06:22.574Z"
+    },
+    {
+      "check": "Incomplete shift status added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "incomplete_shift"
+      },
+      "timestamp": "2026-03-20T20:06:22.574Z"
+    },
+    {
+      "check": "Work duration validation method added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "calculateWorkDurationValidation"
+      },
+      "timestamp": "2026-03-20T20:06:22.574Z"
+    },
+    {
+      "check": "Frontend ClockInOutWidget exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.574Z"
+    },
+    {
+      "check": "Work duration status query added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "getWorkDurationStatus"
+      },
+      "timestamp": "2026-03-20T20:06:22.575Z"
+    },
+    {
+      "check": "Work duration data state added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "workDurationData"
+      },
+      "timestamp": "2026-03-20T20:06:22.575Z"
+    },
+    {
+      "check": "Real-time work duration updates enabled",
+      "passed": false,
+      "message": "Content missing",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "refetchInterval: 30000"
+      },
+      "timestamp": "2026-03-20T20:06:22.575Z"
+    },
+    {
+      "check": "Work duration section added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "Work Duration"
+      },
+      "timestamp": "2026-03-20T20:06:22.576Z"
+    },
+    {
+      "check": "Current work duration display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "currentWorkDuration?.duration"
+      },
+      "timestamp": "2026-03-20T20:06:22.576Z"
+    },
+    {
+      "check": "Minimum duration status display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "isMinimumMet"
+      },
+      "timestamp": "2026-03-20T20:06:22.576Z"
+    },
+    {
+      "check": "Time until minimum display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "timeUntilMinimum"
+      },
+      "timestamp": "2026-03-20T20:06:22.577Z"
+    },
+    {
+      "check": "Clock-out includes work duration info",
+      "passed": false,
+      "message": "Content missing",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "workDuration:"
+      },
+      "timestamp": "2026-03-20T20:06:22.577Z"
+    },
+    {
+      "check": "Clock-out shows minimum duration status",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "isMinimumMet"
+      },
+      "timestamp": "2026-03-20T20:06:22.578Z"
+    },
+    {
+      "check": "Clock-out shows duration shortfall",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "shortfall"
+      },
+      "timestamp": "2026-03-20T20:06:22.579Z"
+    },
+    {
+      "check": "Frontend EmployeeAttendanceView exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.579Z"
+    },
+    {
+      "check": "Work duration summary calculation added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "workDurationSummary"
+      },
+      "timestamp": "2026-03-20T20:06:22.579Z"
+    },
+    {
+      "check": "Compliance rate calculation added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "complianceRate"
+      },
+      "timestamp": "2026-03-20T20:06:22.580Z"
+    },
+    {
+      "check": "Incomplete shifts tracking added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "incompleteShifts"
+      },
+      "timestamp": "2026-03-20T20:06:22.580Z"
+    },
+    {
+      "check": "Work duration summary card added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "Work Duration Summary"
+      },
+      "timestamp": "2026-03-20T20:06:22.580Z"
+    },
+    {
+      "check": "Total work days display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "Total Work Days"
+      },
+      "timestamp": "2026-03-20T20:06:22.581Z"
+    },
+    {
+      "check": "Compliance rate display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "Compliance Rate"
+      },
+      "timestamp": "2026-03-20T20:06:22.581Z"
+    },
+    {
+      "check": "Work duration column added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "Work Duration"
+      },
+      "timestamp": "2026-03-20T20:06:22.582Z"
+    },
+    {
+      "check": "Duration status column added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "Duration Status"
+      },
+      "timestamp": "2026-03-20T20:06:22.582Z"
+    },
+    {
+      "check": "Formatted duration display",
+      "passed": false,
+      "message": "Content missing",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "workDuration?.formattedDuration"
+      },
+      "timestamp": "2026-03-20T20:06:22.582Z"
+    },
+    {
+      "check": "Duration compliance indicator",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\EmployeeAttendanceView.js",
+        "searchContent": "✗ < 9 hours"
+      },
+      "timestamp": "2026-03-20T20:06:22.583Z"
+    },
+    {
+      "check": "Frontend AdminAttendanceDashboard exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.585Z"
+    },
+    {
+      "check": "Work duration analytics section added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js",
+        "searchContent": "Work Duration Analytics"
+      },
+      "timestamp": "2026-03-20T20:06:22.586Z"
+    },
+    {
+      "check": "Work duration analytics data display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js",
+        "searchContent": "workDurationAnalytics"
+      },
+      "timestamp": "2026-03-20T20:06:22.586Z"
+    },
+    {
+      "check": "Average work hours display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js",
+        "searchContent": "Average Work Hours"
+      },
+      "timestamp": "2026-03-20T20:06:22.587Z"
+    },
+    {
+      "check": "Compliance rate display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js",
+        "searchContent": "Compliance Rate"
+      },
+      "timestamp": "2026-03-20T20:06:22.588Z"
+    },
+    {
+      "check": "Incomplete shifts display",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\AdminAttendanceDashboard.js",
+        "searchContent": "Incomplete Shifts"
+      },
+      "timestamp": "2026-03-20T20:06:22.588Z"
+    },
+    {
+      "check": "Frontend API service exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\services\\api.js"
+      },
+      "timestamp": "2026-03-20T20:06:22.589Z"
+    },
+    {
+      "check": "Work duration status API method added",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\services\\api.js",
+        "searchContent": "getWorkDurationStatus"
+      },
+      "timestamp": "2026-03-20T20:06:22.589Z"
+    },
+    {
+      "check": "Work duration status endpoint path",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\services\\api.js",
+        "searchContent": "/work-duration-status"
+      },
+      "timestamp": "2026-03-20T20:06:22.590Z"
+    },
+    {
+      "check": "Root package.json exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\package.json"
+      },
+      "timestamp": "2026-03-20T20:06:22.591Z"
+    },
+    {
+      "check": "Required dependency moment found",
+      "passed": false,
+      "message": "Content missing",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\package.json",
+        "searchContent": "\"moment\""
+      },
+      "timestamp": "2026-03-20T20:06:22.592Z"
+    },
+    {
+      "check": "Required dependency axios found",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\package.json",
+        "searchContent": "\"axios\""
+      },
+      "timestamp": "2026-03-20T20:06:22.592Z"
+    },
+    {
+      "check": "Backend package.json exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\package.json"
+      },
+      "timestamp": "2026-03-20T20:06:22.593Z"
+    },
+    {
+      "check": "Mongoose dependency found",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\package.json",
+        "searchContent": "\"mongoose\""
+      },
+      "timestamp": "2026-03-20T20:06:22.593Z"
+    },
+    {
+      "check": "Moment dependency found",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\package.json",
+        "searchContent": "\"moment\""
+      },
+      "timestamp": "2026-03-20T20:06:22.594Z"
+    },
+    {
+      "check": "Frontend package.json exists",
+      "passed": true,
+      "message": "File exists",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\package.json"
+      },
+      "timestamp": "2026-03-20T20:06:22.594Z"
+    },
+    {
+      "check": "React Query dependency found",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\package.json",
+        "searchContent": "\"react-query\""
+      },
+      "timestamp": "2026-03-20T20:06:22.595Z"
+    },
+    {
+      "check": "Axios dependency found",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\package.json",
+        "searchContent": "\"axios\""
+      },
+      "timestamp": "2026-03-20T20:06:22.595Z"
+    },
+    {
+      "check": "9-hour minimum work duration enforced",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "minimumHours: 9"
+      },
+      "timestamp": "2026-03-20T20:06:22.596Z"
+    },
+    {
+      "check": "Clock-out blocking implemented",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\middleware\\attendanceValidation.js",
+        "searchContent": "shouldBlockClockOut"
+      },
+      "timestamp": "2026-03-20T20:06:22.597Z"
+    },
+    {
+      "check": "Real-time work duration updates (30s interval)",
+      "passed": false,
+      "message": "Content missing",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "refetchInterval: 30000"
+      },
+      "timestamp": "2026-03-20T20:06:22.597Z"
+    },
+    {
+      "check": "Admin compliance rate analytics",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "complianceRate"
+      },
+      "timestamp": "2026-03-20T20:06:22.598Z"
+    },
+    {
+      "check": "Admin total shortfall tracking",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\controllers\\attendanceController.js",
+        "searchContent": "totalShortfall"
+      },
+      "timestamp": "2026-03-20T20:06:22.599Z"
+    },
+    {
+      "check": "Employee minimum duration notifications",
+      "passed": false,
+      "message": "Content missing",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "workDuration?.isMinimumMet"
+      },
+      "timestamp": "2026-03-20T20:06:22.600Z"
+    },
+    {
+      "check": "Employee shortfall notifications",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\frontend\\src\\components\\Attendance\\ClockInOutWidget.js",
+        "searchContent": "shortfall"
+      },
+      "timestamp": "2026-03-20T20:06:22.602Z"
+    },
+    {
+      "check": "Incomplete shift status tracking",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "incomplete_shift"
+      },
+      "timestamp": "2026-03-20T20:06:22.603Z"
+    },
+    {
+      "check": "Automatic work duration validation",
+      "passed": true,
+      "message": "Content found",
+      "details": {
+        "filePath": "C:\\Users\\DELL\\OneDrive\\Desktop\\HRFLOW\\backend\\src\\models\\Attendance.js",
+        "searchContent": "calculateWorkDurationValidation"
+      },
+      "timestamp": "2026-03-20T20:06:22.605Z"
+    }
+  ]
+}

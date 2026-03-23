@@ -1,0 +1,545 @@
+{
+  "timestamp": "2026-03-20T14:03:41.802Z",
+  "summary": {
+    "totalPhases": 6,
+    "totalTests": 14,
+    "passedTests": 6,
+    "failedTests": 8
+  },
+  "phases": [
+    {
+      "phase": "Phase 1",
+      "tests": [
+        {
+          "name": "Admin Authentication",
+          "status": "PASS",
+          "details": "Admin login successful"
+        },
+        {
+          "name": "Employee Account Retrieval",
+          "status": "PASS",
+          "details": "Found 8 employee accounts"
+        },
+        {
+          "name": "Employee Authentication",
+          "status": "PASS",
+          "details": "Employee mayank@gmail.com login successful"
+        }
+      ]
+    },
+    {
+      "phase": "Phase 2",
+      "tests": [
+        {
+          "name": "Day Shift Testing",
+          "status": "FAIL",
+          "details": "Clock-in: FAILED, Clock-out: FAILED",
+          "warnings": [],
+          "expectedLateMinutes": 15,
+          "actualResponses": {
+            "clockIn": {
+              "success": false,
+              "error": {
+                "success": false,
+                "message": "Location validation required - You must be within office geofence or connected to office network",
+                "accessLevel": "blocked",
+                "strictMode": true,
+                "errors": {
+                  "time": null,
+                  "location": "Outside office geofence (100m radius)",
+                  "network": "Not connected to approved WiFi network",
+                  "ip": "Not from approved IP address"
+                },
+                "validationResults": {
+                  "ipValid": false,
+                  "locationValid": false,
+                  "networkValid": false,
+                  "timeValid": true,
+                  "withinGracePeriod": false
+                },
+                "guidance": {
+                  "location": "Please ensure you are within 100 meters of office location",
+                  "network": "Connect to approved office WiFi: Training_room, AIEDIAL_5G, Developers, Airtel_Shef Inc",
+                  "time": "Working hours: 7:00 PM to 4:00 AM with 15-minute grace period",
+                  "admin": "Contact admin for remote work approval"
+                }
+              },
+              "status": 403
+            },
+            "clockOut": {
+              "success": false,
+              "error": {
+                "success": false,
+                "message": "No active clock-in found. Please clock in first."
+              },
+              "status": 400
+            }
+          }
+        },
+        {
+          "name": "Night Shift Testing",
+          "status": "FAIL",
+          "details": "Clock-in: FAILED, Clock-out: FAILED",
+          "warnings": [],
+          "expectedLateMinutes": 45,
+          "actualResponses": {
+            "clockIn": {
+              "success": false,
+              "error": {
+                "success": false,
+                "message": "Location validation required - You must be within office geofence or connected to office network",
+                "accessLevel": "blocked",
+                "strictMode": true,
+                "errors": {
+                  "time": null,
+                  "location": "Outside office geofence (100m radius)",
+                  "network": "Not connected to approved WiFi network",
+                  "ip": "Not from approved IP address"
+                },
+                "validationResults": {
+                  "ipValid": false,
+                  "locationValid": false,
+                  "networkValid": false,
+                  "timeValid": true,
+                  "withinGracePeriod": false
+                },
+                "guidance": {
+                  "location": "Please ensure you are within 100 meters of office location",
+                  "network": "Connect to approved office WiFi: Training_room, AIEDIAL_5G, Developers, Airtel_Shef Inc",
+                  "time": "Working hours: 7:00 PM to 4:00 AM with 15-minute grace period",
+                  "admin": "Contact admin for remote work approval"
+                }
+              },
+              "status": 403
+            },
+            "clockOut": {
+              "success": false,
+              "error": {
+                "success": false,
+                "message": "No active clock-in found. Please clock in first."
+              },
+              "status": 400
+            }
+          }
+        }
+      ]
+    },
+    {
+      "phase": "Phase 3",
+      "tests": [
+        {
+          "name": "Warning Progression Testing",
+          "status": "FAIL",
+          "details": "Generated 0 warnings across 4 late arrivals",
+          "warnings": [],
+          "progressionResults": []
+        },
+        {
+          "name": "Salary Deduction Testing",
+          "status": "FAIL",
+          "details": "Failed to get salary deduction data",
+          "salaryData": null
+        }
+      ]
+    },
+    {
+      "phase": "Phase 4",
+      "tests": [
+        {
+          "name": "Historical Date Testing",
+          "status": "FAIL",
+          "details": "Historical date clock-in failed",
+          "testDate": "2026-03-13T04:45:00.000Z",
+          "response": {
+            "success": false,
+            "error": {
+              "success": false,
+              "message": "Location validation required - You must be within office geofence or connected to office network",
+              "accessLevel": "blocked",
+              "strictMode": true,
+              "errors": {
+                "time": null,
+                "location": "Outside office geofence (100m radius)",
+                "network": "Not connected to approved WiFi network",
+                "ip": "Not from approved IP address"
+              },
+              "validationResults": {
+                "ipValid": false,
+                "locationValid": false,
+                "networkValid": false,
+                "timeValid": true,
+                "withinGracePeriod": false
+              },
+              "guidance": {
+                "location": "Please ensure you are within 100 meters of office location",
+                "network": "Connect to approved office WiFi: Training_room, AIEDIAL_5G, Developers, Airtel_Shef Inc",
+                "time": "Working hours: 7:00 PM to 4:00 AM with 15-minute grace period",
+                "admin": "Contact admin for remote work approval"
+              }
+            },
+            "status": 403
+          }
+        },
+        {
+          "name": "Cross-Month Testing",
+          "status": "FAIL",
+          "details": "Cross-month clock-in failed",
+          "testDate": "2026-02-18T04:30:00.000Z",
+          "response": {
+            "success": false,
+            "error": {
+              "success": false,
+              "message": "Location validation required - You must be within office geofence or connected to office network",
+              "accessLevel": "blocked",
+              "strictMode": true,
+              "errors": {
+                "time": null,
+                "location": "Outside office geofence (100m radius)",
+                "network": "Not connected to approved WiFi network",
+                "ip": "Not from approved IP address"
+              },
+              "validationResults": {
+                "ipValid": false,
+                "locationValid": false,
+                "networkValid": false,
+                "timeValid": true,
+                "withinGracePeriod": false
+              },
+              "guidance": {
+                "location": "Please ensure you are within 100 meters of office location",
+                "network": "Connect to approved office WiFi: Training_room, AIEDIAL_5G, Developers, Airtel_Shef Inc",
+                "time": "Working hours: 7:00 PM to 4:00 AM with 15-minute grace period",
+                "admin": "Contact admin for remote work approval"
+              }
+            },
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "phase": "Phase 5",
+      "tests": [
+        {
+          "name": "Boundary Time Testing",
+          "status": "FAIL",
+          "details": "Boundary time clock-in failed",
+          "testDate": "2026-03-20T04:15:00.000Z",
+          "response": {
+            "success": false,
+            "error": {
+              "success": false,
+              "message": "Location validation required - You must be within office geofence or connected to office network",
+              "accessLevel": "blocked",
+              "strictMode": true,
+              "errors": {
+                "time": null,
+                "location": "Outside office geofence (100m radius)",
+                "network": "Not connected to approved WiFi network",
+                "ip": "Not from approved IP address"
+              },
+              "validationResults": {
+                "ipValid": false,
+                "locationValid": false,
+                "networkValid": false,
+                "timeValid": true,
+                "withinGracePeriod": false
+              },
+              "guidance": {
+                "location": "Please ensure you are within 100 meters of office location",
+                "network": "Connect to approved office WiFi: Training_room, AIEDIAL_5G, Developers, Airtel_Shef Inc",
+                "time": "Working hours: 7:00 PM to 4:00 AM with 15-minute grace period",
+                "admin": "Contact admin for remote work approval"
+              }
+            },
+            "status": 403
+          }
+        },
+        {
+          "name": "Duplicate Prevention Testing",
+          "status": "PASS",
+          "details": "Duplicate prevention working",
+          "firstResponse": false,
+          "secondResponse": false
+        },
+        {
+          "name": "Clock-Out Without Clock-In Testing",
+          "status": "PASS",
+          "details": "Properly prevented clock-out without clock-in",
+          "response": {
+            "success": false,
+            "error": {
+              "success": false,
+              "message": "No active clock-in found. Please clock in first."
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "phase": "Phase 6",
+      "tests": [
+        {
+          "name": "Real-Time Updates Testing",
+          "status": "FAIL",
+          "details": "Dashboard data retrieved in 7ms",
+          "responseTime": 7,
+          "response": {
+            "success": false,
+            "error": {
+              "message": "Route not found"
+            },
+            "status": 404
+          }
+        },
+        {
+          "name": "API Response Times Testing",
+          "status": "PASS",
+          "details": "Tested 3 endpoints",
+          "results": [
+            {
+              "endpoint": "/api/auth/login",
+              "responseTime": 79,
+              "success": true
+            },
+            {
+              "endpoint": "/api/attendance/dashboard",
+              "responseTime": 6,
+              "success": false
+            },
+            {
+              "endpoint": "/api/attendance/late-arrival-analytics",
+              "responseTime": 8,
+              "success": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "details": [
+    {
+      "timestamp": "2026-03-20T14:03:36.981Z",
+      "type": "info",
+      "message": "Initializing simple attendance flow test..."
+    },
+    {
+      "timestamp": "2026-03-20T14:03:36.986Z",
+      "type": "info",
+      "message": "Authenticating admin user..."
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.147Z",
+      "type": "info",
+      "message": "Admin authentication successful"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.150Z",
+      "type": "info",
+      "message": "Fetching employee accounts..."
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.188Z",
+      "type": "info",
+      "message": "Found 8 employee accounts for testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.199Z",
+      "type": "info",
+      "message": "Test initialization completed"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.204Z",
+      "type": "test",
+      "message": "=== PHASE 1: Account Setup and Initial State ==="
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.217Z",
+      "type": "info",
+      "message": "Test 1.1: Admin Authentication"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.217Z",
+      "type": "info",
+      "message": "Authenticating admin user..."
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.310Z",
+      "type": "info",
+      "message": "Admin authentication successful"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.311Z",
+      "type": "info",
+      "message": "Test 1.2: Employee Account Retrieval"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.311Z",
+      "type": "info",
+      "message": "Fetching employee accounts..."
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.342Z",
+      "type": "info",
+      "message": "Found 8 employee accounts for testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.344Z",
+      "type": "info",
+      "message": "Test 1.3: Employee Authentication"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.345Z",
+      "type": "info",
+      "message": "Authenticating employee: mayank@gmail.com"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.423Z",
+      "type": "info",
+      "message": "Employee mayank@gmail.com authentication successful"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.424Z",
+      "type": "test",
+      "message": "=== PHASE 2: Normal Attendance Flow Testing ==="
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.424Z",
+      "type": "info",
+      "message": "Authenticating employee: mayank@gmail.com"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.506Z",
+      "type": "info",
+      "message": "Employee mayank@gmail.com authentication successful"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.506Z",
+      "type": "info",
+      "message": "Test 2.1: Day Shift Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:37.507Z",
+      "type": "info",
+      "message": "Testing day shift clock-in at 2026-03-20T04:30:00.000Z (Expected late: 15 minutes)"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:38.540Z",
+      "type": "info",
+      "message": "Test 2.2: Night Shift Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:38.540Z",
+      "type": "info",
+      "message": "Testing night shift clock-in at 2026-03-20T14:30:00.000Z (Expected late: 45 minutes)"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:39.573Z",
+      "type": "test",
+      "message": "=== PHASE 3: Warning System Deep Testing ==="
+    },
+    {
+      "timestamp": "2026-03-20T14:03:39.573Z",
+      "type": "info",
+      "message": "Test 3.1: Late Arrival Warning Progression"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:39.574Z",
+      "type": "info",
+      "message": "Testing late arrival #1 at 2026-03-21T05:05:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:40.087Z",
+      "type": "info",
+      "message": "Testing late arrival #2 at 2026-03-22T05:10:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:40.600Z",
+      "type": "info",
+      "message": "Testing late arrival #3 at 2026-03-23T05:15:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.112Z",
+      "type": "info",
+      "message": "Testing late arrival #4 at 2026-03-24T05:20:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.624Z",
+      "type": "info",
+      "message": "Test 3.2: Salary Deduction Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.635Z",
+      "type": "test",
+      "message": "=== PHASE 4: Old Date Testing ==="
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.635Z",
+      "type": "info",
+      "message": "Test 4.1: Historical Date Clock-In"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.635Z",
+      "type": "info",
+      "message": "Testing historical date clock-in: 2026-03-13T04:45:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.646Z",
+      "type": "info",
+      "message": "Test 4.2: Cross-Month Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.647Z",
+      "type": "info",
+      "message": "Testing cross-month clock-in: 2026-02-18T04:30:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.655Z",
+      "type": "test",
+      "message": "=== PHASE 5: Edge Case Testing ==="
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.655Z",
+      "type": "info",
+      "message": "Test 5.1: Boundary Time Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.655Z",
+      "type": "info",
+      "message": "Testing boundary time clock-in: 2026-03-20T04:15:00.000Z"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.668Z",
+      "type": "info",
+      "message": "Test 5.2: Duplicate Prevention Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.686Z",
+      "type": "info",
+      "message": "Test 5.3: Clock-Out Without Clock-In Testing"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.700Z",
+      "type": "test",
+      "message": "=== PHASE 6: UI/UX Testing ==="
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.700Z",
+      "type": "info",
+      "message": "Test 6.1: Real-Time Updates"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.707Z",
+      "type": "info",
+      "message": "Test 6.2: API Response Times"
+    },
+    {
+      "timestamp": "2026-03-20T14:03:41.802Z",
+      "type": "info",
+      "message": "Generating comprehensive test report..."
+    }
+  ]
+}

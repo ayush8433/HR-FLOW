@@ -266,6 +266,12 @@ const getShiftComplianceReport = async (req, res) => {
 
 const getAllEmployees = async (req, res) => {
   try {
+    console.log('=== GET ALL EMPLOYEES DEBUG ===');
+    console.log('User role:', req.user.role);
+    console.log('User ID:', req.user._id);
+    console.log('Query params:', req.query);
+    console.log('PayrollAccess param:', req.query.payrollAccess);
+    
     const {
       page = 1,
       limit = 10,
@@ -280,13 +286,27 @@ const getAllEmployees = async (req, res) => {
     // Build query
     const query = {};
     
-    // Role-based filtering
+    // Role-based filtering - For payroll purposes, allow broader access
     if (req.user.role === 'manager') {
       // Managers can only see their direct reports
       query['employment.manager'] = req.user._id;
+      console.log('Manager filter applied - showing direct reports only');
     } else if (req.user.role === 'employee') {
-      // Employees can only see themselves
-      query._id = req.user._id;
+      // For payroll dropdown, allow employees to see all active employees
+      // This is needed for payroll creation functionality
+      if (req.query.payrollAccess) {
+        // Allow access to all active employees for payroll dropdown
+        query.status = 'active';
+        console.log('Employee payroll access granted - showing all active employees');
+      } else {
+        // Employees can only see themselves for other operations
+        query._id = req.user._id;
+        console.log('Employee self-access only');
+      }
+    }
+    // Admin and HR can see all employees (no filtering needed)
+    if (['admin', 'hr'].includes(req.user.role)) {
+      console.log('Admin/HR access - showing all employees');
     }
     
     // Additional filters
@@ -321,6 +341,17 @@ const getAllEmployees = async (req, res) => {
       .select('-password');
 
     const total = await User.countDocuments(query);
+
+    console.log('Query executed:', JSON.stringify(query, null, 2));
+    console.log('Employees found:', employees.length);
+    console.log('Total employees count:', total);
+    console.log('First few employees:', employees.slice(0, 3).map(emp => ({
+      id: emp._id,
+      name: `${emp.profile?.firstName} ${emp.profile?.lastName}`,
+      email: emp.email,
+      status: emp.status,
+      employeeId: emp.employment?.employeeId
+    })));
 
     res.json({
       message: 'Employees retrieved successfully',

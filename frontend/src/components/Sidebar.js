@@ -72,12 +72,7 @@ const Sidebar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
-  console.log('Sidebar: Rendering', { 
-    isLoading, 
-    userId: user?._id, 
-    userName: user?.profile?.firstName,
-    userRole: user?.role
-  });
+  // Debug logs removed to reduce console noise
 
   // Show loading state while authentication is loading
   if (isLoading) {
@@ -113,7 +108,7 @@ const Sidebar = () => {
     item.roles.includes(user?.role)
   );
 
-  console.log('Sidebar: Filtered navigation items', filteredNavigation.length);
+  // Debug logs removed to reduce console noise
 
   return (
     <>
@@ -158,12 +153,7 @@ const Sidebar = () => {
 const SidebarContent = ({ navigation, location }) => {
   const { user, isLoading } = useAuth();
 
-  console.log('SidebarContent: Rendering', { 
-    isLoading, 
-    userId: user?._id, 
-    userName: user?.profile?.firstName,
-    userRole: user?.role
-  });
+  // Debug logs removed to reduce console noise
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">

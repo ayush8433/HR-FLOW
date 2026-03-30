@@ -80,6 +80,50 @@ export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
   const [forceUpdate, setForceUpdate] = React.useState(0);
 
+  const validateAndNormalizeUser = (userData) => {
+    if (!userData) {
+      console.warn('AuthContext: No user data provided, creating fallback user');
+      return {
+        _id: 'unknown',
+        email: 'user@hrflow.com',
+        role: 'employee',
+        profile: {
+          firstName: 'User',
+          lastName: 'Name',
+          phone: ''
+        }
+      };
+    }
+
+    // Create a normalized user object with all required fields
+    const normalizedUser = {
+      _id: userData._id || userData.id || 'unknown',
+      email: userData.email || 'user@hrflow.com',
+      role: userData.role || 'employee',
+      profile: {
+        firstName: userData.profile?.firstName || userData.firstName || 'User',
+        lastName: userData.profile?.lastName || userData.lastName || 'Name',
+        phone: userData.profile?.phone || userData.phone || ''
+      }
+    };
+
+    // Log if we had to fallback on any values
+    const missingFields = [];
+    if (!userData._id && !userData.id) missingFields.push('id');
+    if (!userData.email) missingFields.push('email');
+    if (!userData.role) missingFields.push('role');
+    if (!userData.profile?.firstName && !userData.firstName) missingFields.push('firstName');
+    if (!userData.profile?.lastName && !userData.lastName) missingFields.push('lastName');
+
+    if (missingFields.length > 0) {
+      console.warn('AuthContext: Missing user fields, using defaults:', missingFields);
+      console.log('AuthContext: Original user data:', userData);
+      console.log('AuthContext: Normalized user data:', normalizedUser);
+    }
+
+    return normalizedUser;
+  };
+
   // Function to force re-render of all consuming components
   const triggerForceUpdate = React.useCallback(() => {
     if (process.env.REACT_APP_DEBUG_API === 'true') {
@@ -103,12 +147,13 @@ export const AuthProvider = ({ children }) => {
       }
       const response = await authAPI.getProfile();
       if (response.data?.user) {
+        const validatedUser = validateAndNormalizeUser(response.data.user);
         dispatch({
           type: 'SET_USER',
-          payload: response.data.user,
+          payload: validatedUser,
         });
         if (process.env.REACT_APP_DEBUG_API === 'true') {
-          console.log('AuthContext: Full user profile loaded', response.data.user);
+          console.log('AuthContext: Full user profile loaded', validatedUser);
         }
       }
     } catch (error) {
@@ -140,7 +185,7 @@ export const AuthProvider = ({ children }) => {
           console.log('AuthContext: Bypassing authentication in development mode');
         }
         // Create a mock user for development and persist it
-        const mockUser = {
+        const mockUser = validateAndNormalizeUser({
           _id: 'dev-user',
           email: 'dev@hrflow.com',
           role: 'admin',
@@ -149,7 +194,7 @@ export const AuthProvider = ({ children }) => {
             lastName: 'User',
             phone: '+1234567890'
           }
-        };
+        });
         const devToken = 'dev-token';
         
         // Persist the development token
@@ -169,7 +214,7 @@ export const AuthProvider = ({ children }) => {
           if (process.env.REACT_APP_DEBUG_API === 'true') {
             console.log('AuthContext: Development token found, creating mock user');
           }
-          const mockUser = {
+          const mockUser = validateAndNormalizeUser({
             _id: 'dev-user',
             email: 'dev@hrflow.com',
             role: 'admin',
@@ -178,7 +223,7 @@ export const AuthProvider = ({ children }) => {
               lastName: 'User',
               phone: '+1234567890'
             }
-          };
+          });
           
           dispatch({
             type: 'SET_USER',
@@ -199,16 +244,14 @@ export const AuthProvider = ({ children }) => {
           const decoded = JSON.parse(atob(token.split('.')[1] || '{}'));
           if (decoded.id) {
             // Set basic user state, will fetch full profile when needed
-            const basicUser = { 
+            const basicUser = validateAndNormalizeUser({ 
               _id: decoded.id, 
-              email: decoded.email || 'user@hrflow.com',
-              role: decoded.role || 'employee',
-              profile: {
-                firstName: decoded.firstName || 'User',
-                lastName: decoded.lastName || 'Name',
-                phone: decoded.phone || ''
-              }
-            };
+              email: decoded.email,
+              role: decoded.role,
+              firstName: decoded.firstName,
+              lastName: decoded.lastName,
+              phone: decoded.phone
+            });
             
             dispatch({
               type: 'LOGIN_SUCCESS',
@@ -228,14 +271,7 @@ export const AuthProvider = ({ children }) => {
           dispatch({
             type: 'LOGIN_SUCCESS',
             payload: { 
-              user: { 
-                _id: 'unknown', 
-                role: 'employee',
-                profile: {
-                  firstName: 'User',
-                  lastName: 'Name'
-                }
-              }, 
+              user: validateAndNormalizeUser(null), 
               token 
             },
           });
@@ -267,7 +303,14 @@ export const AuthProvider = ({ children }) => {
       if (process.env.REACT_APP_DEBUG_API === 'true') {
         console.log('AuthContext: API response', response.data);
       }
-      const { user, token } = response.data;
+      
+      // Validate and normalize user data
+      const user = validateAndNormalizeUser(response.data?.user);
+      const token = response.data?.token;
+      
+      if (!token) {
+        throw new Error('No token received from server');
+      }
       
       localStorage.setItem('token', token);
       if (process.env.REACT_APP_DEBUG_API === 'true') {
@@ -292,7 +335,7 @@ export const AuthProvider = ({ children }) => {
         console.error('AuthContext: Login error', error);
         console.error('AuthContext: Error response', error.response?.data);
       }
-      const errorMessage = error.response?.data?.message || 'Login failed';
+      const errorMessage = error.response?.data?.message || error.message || 'Login failed';
       dispatch({
         type: 'LOGIN_FAILURE',
         payload: errorMessage,

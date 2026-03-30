@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { adminAttendanceAPI } from '../../services/api';
+import { safeSerialize } from '../../utils/safeErrorUtils';
 
 const AttendanceAnalytics = ({ filters, onFilterChange }) => {
-  console.log('🔍 [COMPONENT_DEBUG] AttendanceAnalytics component mounted with filters:', filters);
+  console.log('🔍 [COMPONENT_DEBUG] AttendanceAnalytics component mounted with filters:', safeSerialize(filters));
   const [analyticsData, setAnalyticsData] = useState(null);
   const [trendsData, setTrendsData] = useState(null);
   const [lateArrivalsData, setLateArrivalsData] = useState([]);
@@ -378,8 +379,8 @@ const AttendanceAnalytics = ({ filters, onFilterChange }) => {
 
   return (
     <div className="space-y-6">
-      {console.log(' [RENDER_MAIN] Active tab:', activeTab)}
-      {console.log(' [RENDER_MAIN] Component state:', { loading, error, hasLateArrivalsData: !!lateArrivalsData })}
+      {console.log(' [RENDER_MAIN] Active tab:', safeSerialize(activeTab))}
+      {console.log(' [RENDER_MAIN] Component state:', safeSerialize({ loading, error, hasLateArrivalsData: !!lateArrivalsData }))}
       
       {/* Filters */}
       <div className="mb-6 flex items-center justify-between">

@@ -510,9 +510,11 @@ const getLeaveStats = async (req, res) => {
   try {
     const { startDate, endDate, department } = req.query;
     
-    // Default to current year
-    const start = startDate ? moment(startDate).startOf('day').toDate() : moment().startOf('year').toDate();
-    const end = endDate ? moment(endDate).endOf('day').toDate() : moment().endOf('year').toDate();
+    // For dashboard stats, use a wider date range to include pending requests from previous year
+    // Default to last 2 years to include all relevant pending requests
+    const now = moment();
+    const start = startDate ? moment(startDate).startOf('day').toDate() : now.clone().subtract(2, 'years').startOf('day').toDate();
+    const end = endDate ? moment(endDate).endOf('day').toDate() : now.clone().add(2, 'years').endOf('day').toDate();
 
     let matchStage = {
       startDate: { $gte: start },
@@ -674,10 +676,7 @@ const getPendingApprovals = async (req, res) => {
     console.log('getPendingApprovals: Final filter', JSON.stringify(filter, null, 2));
 
     const leaves = await Leave.find(filter)
-      .populate('employee', 'profile.firstName profile.lastName employment.employeeId employment.department employment.manager')
-      .populate('employee.employment.manager', 'profile.firstName profile.lastName')
-      .populate('managerApproval.approver', 'profile.firstName profile.lastName')
-      .populate('hrApproval.approver', 'profile.firstName profile.lastName')
+      .populate('employee', 'profile.firstName profile.lastName employment.employeeId employment.department')
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit);

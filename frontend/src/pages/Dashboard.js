@@ -23,7 +23,7 @@ const Dashboard = () => {
   const { data: stats, isLoading: statsLoading, error: statsError } = useQuery(
     'dashboard-stats',
     async () => {
-      console.log('Dashboard: Fetching stats...');
+      // Debug logs removed to reduce console noise
       
       try {
         const results = await Promise.allSettled([
@@ -34,15 +34,11 @@ const Dashboard = () => {
           payrollAPI.getStats()
         ]);
 
-        console.log('Dashboard: API results:', results);
+        // Debug logs removed to reduce console noise
         
         // Debug leave stats specifically
         const leaveStatsResult = results[3];
-        console.log('Dashboard: Leave stats API result:', {
-          status: leaveStatsResult.status,
-          value: leaveStatsResult.status === 'fulfilled' ? leaveStatsResult.value : null,
-          reason: leaveStatsResult.status === 'rejected' ? leaveStatsResult.reason : null
-        });
+        // Debug logs removed to reduce console noise
 
         const finalStats = {
           employees: results[0].status === 'fulfilled' ? results[0].value?.data?.stats || {} : { total: 0 },
@@ -52,8 +48,7 @@ const Dashboard = () => {
           payroll: results[4].status === 'fulfilled' ? results[4].value?.data?.stats || {} : { byStatus: { processed: 0 } }
         };
 
-        console.log('Dashboard: Final stats:', finalStats);
-        console.log('Dashboard: Leave pending count for display:', finalStats.leave?.byStatus?.pending);
+        // Debug logs removed to reduce console noise
         return finalStats;
       } catch (error) {
         console.error('Dashboard stats error:', error);
@@ -77,15 +72,9 @@ const Dashboard = () => {
     }
   );
 
-  console.log('Dashboard: Component rendering', { userId, user, statsLoading, statsError });
+  // Debug logs removed to reduce console noise
 
-  // Add more debugging
-  if (!user) {
-    console.log('Dashboard: No user found in auth context');
-  }
-  if (!userId) {
-    console.log('Dashboard: No userId found');
-  }
+  // Debug logs removed to reduce console noise
 
   // Get today's attendance for current user
   const { data: todayAttendance } = useQuery(
@@ -93,7 +82,7 @@ const Dashboard = () => {
     async () => {
       try {
         const response = await attendanceAPI.getToday();
-        console.log('Dashboard: Today attendance response:', response);
+        // Debug logs removed to reduce console noise
         return response.attendances?.[0] || null;
       } catch (error) {
         console.error('Failed to fetch today attendance:', error);
@@ -186,7 +175,7 @@ const Dashboard = () => {
   ];
 
   if (statsLoading) {
-    console.log('Dashboard: Showing loading state');
+    // Debug logs removed to reduce console noise
     return (
       <div className="flex items-center justify-center h-64">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-600"></div>
@@ -195,7 +184,7 @@ const Dashboard = () => {
   }
 
   if (statsError) {
-    console.log('Dashboard: Showing error state', statsError);
+    // Debug logs removed to reduce console noise
     return (
       <div className="flex flex-col items-center justify-center h-64 p-8">
         <div className="text-red-500 mb-4">
@@ -215,7 +204,7 @@ const Dashboard = () => {
     );
   }
 
-  console.log('Dashboard: Rendering main content with stats:', stats);
+  // Debug logs removed to reduce console noise
 
   return (
     <div>

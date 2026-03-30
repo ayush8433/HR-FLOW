@@ -23,7 +23,7 @@ class WebSocketService {
     }
 
     this.connectionPromise = new Promise((resolve, reject) => {
-      const serverUrl = process.env.REACT_APP_WS_URL || 'http://localhost:5000';
+      const serverUrl = process.env.REACT_APP_WS_URL || (process.env.NODE_ENV === 'production' ? window.location.origin : 'http://localhost:5000');
       console.log('Attempting to connect to WebSocket server at:', serverUrl);
       
       this.socket = io(serverUrl, {

@@ -37,6 +37,9 @@ class AttendanceScheduler {
     this.jobs.set('absentDetection', job);
     job.start();
     console.log('📅 Absent detection job scheduled (every 15 minutes during shift hours)');
+    
+    // Schedule half-shift absent detection job
+    this.scheduleHalfShiftAbsentDetection();
   }
 
   // Schedule auto clock-out job
@@ -261,23 +264,61 @@ class AttendanceScheduler {
   async getEmployeesForShift(shiftType) {
     try {
       const query = { 
-        'employment.status': 'active',
         role: { $in: ['employee', 'Employee'] }
       };
 
-      // Add shift assignment filter
+      // Add status filter - include active employees or those without status field
+      query.$or = [
+        { 'employment.status': 'active' },
+        { 'employment.status': { $exists: false } },
+        { 'employment.status': null }
+      ];
+
+      // Enhanced shift assignment logic with fallback
       if (shiftType === 'day') {
-        query['employment.shiftAssignment'] = 'day';
+        // Include employees explicitly assigned to day shift OR flexible/missing assignments
+        query.$and = [
+          query.$or ? { $or: query.$or } : {},
+          {
+            $or: [
+              { 'employment.shiftAssignment': 'day' },
+              { 'employment.shiftAssignment': { $in: ['flexible', null, undefined] } }
+            ]
+          }
+        ];
+        delete query.$or;
       } else if (shiftType === 'night') {
-        query['employment.shiftAssignment'] = 'night';
+        // Include employees explicitly assigned to night shift OR flexible/missing assignments
+        query.$and = [
+          query.$or ? { $or: query.$or } : {},
+          {
+            $or: [
+              { 'employment.shiftAssignment': 'night' },
+              { 'employment.shiftAssignment': { $in: ['flexible', null, undefined] } }
+            ]
+          }
+        ];
+        delete query.$or;
       } else {
-        // For flexible shifts, get all employees
-        query['employment.shiftAssignment'] = { $in: ['flexible', 'day', 'night'] };
+        // For flexible shifts, get all active employees
+        query['employment.shiftAssignment'] = { $in: ['flexible', 'day', 'night', null, undefined] };
       }
 
-      return await User.find(query)
+      const employees = await User.find(query)
         .select('profile.firstName profile.lastName employment.email employment.shiftAssignment employment.department employment.manager')
         .populate('employment.manager', 'profile.firstName profile.lastName email');
+      
+      console.log(`🔍 Employee query for ${shiftType} shift:`, {
+        totalFound: employees.length,
+        shiftAssignments: employees.reduce((acc, emp) => {
+          const assignment = emp.employment?.shiftAssignment || 'none';
+          acc[assignment] = (acc[assignment] || 0) + 1;
+          return acc;
+        }, {}),
+        querySample: JSON.stringify(query, null, 2)
+      });
+      
+      return employees;
     } catch (error) {
       console.error('Error getting employees for shift:', error);
       return [];
@@ -449,6 +490,139 @@ class AttendanceScheduler {
     await this.processAbsentDetection();
   }
 
+  // Retroactive absent detection for specific date ranges
+  async retroactiveAbsentDetection(startDate, endDate, shiftType = null, department = null) {
+    try {
+      console.log(`🔍 Starting retroactive absent detection from ${startDate} to ${endDate}`);
+      const jobId = `retroactive-absent-${Date.now()}`;
+      
+      const start = moment(startDate).startOf('day').toDate();
+      const end = moment(endDate).endOf('day').toDate();
+      
+      // Get all active employees
+      let employeeQuery = { 
+        role: { $in: ['employee', 'Employee'] }
+      };
+
+      // Add status filter - include active employees or those without status field
+      employeeQuery.$or = [
+        { 'employment.status': 'active' },
+        { 'employment.status': { $exists: false } },
+        { 'employment.status': null }
+      ];
+      
+      // Filter by department if specified
+      if (department && department !== 'all') {
+        employeeQuery['employment.department'] = { $regex: department, $options: 'i' };
+      }
+      
+      const employees = await User.find(employeeQuery)
+        .select('profile.firstName profile.lastName employment.email employment.shiftAssignment employment.department employment.manager')
+        .populate('employment.manager', 'profile.firstName profile.lastName email');
+      
+      console.log(`👥 Found ${employees.length} employees for retroactive processing`);
+      
+      const results = {
+        processedDays: 0,
+        absentRecordsCreated: 0,
+        errors: []
+      };
+      
+      // Process each day in the date range
+      const currentDate = new Date(start);
+      while (currentDate <= end) {
+        const dayOfWeek = currentDate.getDay();
+        
+        // Skip weekends (Saturday = 6, Sunday = 0)
+        if (dayOfWeek === 0 || dayOfWeek === 6) {
+          currentDate.setDate(currentDate.getDate() + 1);
+          continue;
+        }
+        
+        results.processedDays++;
+        const workDay = new Date(currentDate);
+        
+        // Determine shift for this day
+        let targetShiftType = shiftType;
+        if (!targetShiftType) {
+          // Default to night shift for retroactive processing
+          targetShiftType = 'night';
+        }
+        
+        const shiftConfig = OFFICE_CONFIG.shifts[targetShiftType];
+        if (!shiftConfig) {
+          results.errors.push(`Invalid shift type: ${targetShiftType}`);
+          currentDate.setDate(currentDate.getDate() + 1);
+          continue;
+        }
+        
+        // Get employees for this shift
+        const shiftEmployees = employees.filter(emp => {
+          if (targetShiftType === 'day') return emp.employment?.shiftAssignment === 'day';
+          if (targetShiftType === 'night') return emp.employment?.shiftAssignment === 'night';
+          return true; // Flexible or any assignment
+        });
+        
+        console.log(`Processing ${workDay.toISOString().split('T')[0]} - ${shiftEmployees.length} employees for ${targetShiftType} shift`);
+        
+        for (const employee of shiftEmployees) {
+          try {
+            // Check if employee already has attendance for this day
+            const existingAttendance = await Attendance.findOne({
+              employee: employee._id,
+              date: workDay,
+              shiftType: targetShiftType
+            });
+
+            if (!existingAttendance) {
+              // Create absent attendance record
+              const absentAttendance = new Attendance({
+                employee: employee._id,
+                date: workDay,
+                status: 'absent',
+                shiftType: targetShiftType,
+                shiftInfo: {
+                  name: shiftConfig.name,
+                  start: shiftConfig.start,
+                  end: shiftConfig.end,
+                  gracePeriod: shiftConfig.gracePeriod
+                },
+                assignedShift: employee.employment?.shiftAssignment || 'flexible',
+                notes: 'Retroactively marked absent due to no attendance record',
+                absentDetection: {
+                  isAutoMarked: true,
+                  detectedAt: new Date(),
+                  detectionJobId: jobId,
+                  originalStatus: 'present',
+                  isRetroactive: true,
+                  retroactiveProcessingDate: new Date()
+                }
+              });
+
+              await absentAttendance.save();
+              results.absentRecordsCreated++;
+              
+              console.log(`❌ Retroactively marked ${employee.profile.firstName} ${employee.profile.lastName} as absent for ${workDay.toISOString().split('T')[0]}`);
+            }
+          } catch (error) {
+            const errorMsg = `Error processing employee ${employee._id} for ${workDay.toISOString().split('T')[0]}: ${error.message}`;
+            results.errors.push(errorMsg);
+            console.error(errorMsg);
+          }
+        }
+        
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      
+      console.log(`✅ Retroactive absent detection completed:`, results);
+      return results;
+      
+    } catch (error) {
+      console.error('❌ Error in retroactive absent detection:', error);
+      throw error;
+    }
+  }
+
   // Manual trigger for auto clock-out (for testing/admin use)
   async manualAutoClockOut() {
     console.log('🔧 Manual trigger: Auto clock-out');
@@ -466,6 +640,110 @@ class AttendanceScheduler {
     
     this.jobs.clear();
     console.log('✅ Attendance Scheduler stopped');
+  }
+
+  // Schedule half-shift absent detection job
+  scheduleHalfShiftAbsentDetection() {
+    const cron = require('node-cron');
+    
+    // Day shift: Run at 1:15 PM (half of 9:30 AM - 6:30 PM shift)
+    const dayShiftJob = cron.schedule('15 13 * * *', async () => {
+      await this.processHalfShiftAbsentDetection('day');
+    }, {
+      scheduled: false,
+      timezone: 'Asia/Kolkata'
+    });
+    
+    // Night shift: Run at 12:30 AM (half of 7:00 PM - 4:00 AM shift)
+    const nightShiftJob = cron.schedule('30 0 * * *', async () => {
+      await this.processHalfShiftAbsentDetection('night');
+    }, {
+      scheduled: false,
+      timezone: 'Asia/Kolkata'
+    });
+
+    this.jobs.set('halfShiftAbsentDetectionDay', dayShiftJob);
+    this.jobs.set('halfShiftAbsentDetectionNight', nightShiftJob);
+    dayShiftJob.start();
+    nightShiftJob.start();
+    console.log('📅 Half-shift absent detection jobs scheduled (Day: 1:15 PM, Night: 12:30 AM)');
+  }
+
+  // Process half-shift absent detection
+  async processHalfShiftAbsentDetection(shiftType) {
+    try {
+      console.log(`🔍 Starting half-shift absent detection for ${shiftType} shift...`);
+      const jobId = `half-shift-absent-${shiftType}-${Date.now()}`;
+      
+      const now = new Date();
+      const workDay = calculateWorkDay(now, shiftType);
+      
+      // Get all employees assigned to this shift
+      const employees = await this.getEmployeesForShift(shiftType);
+      console.log(`👥 Found ${employees.length} employees for ${shiftType} shift`);
+
+      const absentEmployees = [];
+
+      for (const employee of employees) {
+        try {
+          // Check if employee already has attendance for today
+          const existingAttendance = await Attendance.findOne({
+            employee: employee._id,
+            date: workDay,
+            shiftType: shiftType
+          });
+
+          if (!existingAttendance) {
+            // Get shift configuration
+            const shiftConfig = OFFICE_CONFIG.shifts[shiftType];
+            
+            // Create absent attendance record with half-shift detection flag
+            const absentAttendance = new Attendance({
+              employee: employee._id,
+              date: workDay,
+              status: 'absent',
+              shiftType: shiftType,
+              shiftInfo: {
+                name: shiftConfig.name,
+                start: shiftConfig.start,
+                end: shiftConfig.end,
+                gracePeriod: shiftConfig.gracePeriod
+              },
+              assignedShift: employee.employment?.shiftAssignment || 'flexible',
+              notes: `Automatically marked absent - no clock-in by half ${shiftConfig.name}`,
+              absentDetection: {
+                isAutoMarked: true,
+                detectedAt: now,
+                detectionJobId: jobId,
+                originalStatus: 'present',
+                detectionType: 'half_shift',
+                detectionTime: 'half_shift'
+              }
+            });
+
+            await absentAttendance.save();
+            absentEmployees.push({
+              employee,
+              attendance: absentAttendance
+            });
+
+            console.log(`❌ Half-shift absent: ${employee.profile.firstName} ${employee.profile.lastName} (${shiftType} shift)`);
+          }
+        } catch (error) {
+          console.error(`Error processing employee ${employee._id} for half-shift detection:`, error);
+        }
+      }
+
+      // Send notifications if there are absent employees
+      if (absentEmployees.length > 0) {
+        await this.sendAbsentNotifications(absentEmployees, OFFICE_CONFIG.shifts[shiftType], workDay);
+      }
+
+      console.log(`✅ Half-shift absent detection completed for ${shiftType}. Marked ${absentEmployees.length} employees as absent`);
+
+    } catch (error) {
+      console.error(`❌ Error in half-shift absent detection for ${shiftType}:`, error);
+    }
   }
 
   // Get job status

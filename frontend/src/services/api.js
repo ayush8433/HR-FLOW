@@ -1,6 +1,7 @@
 import axios from 'axios';
 import apiConfig from '../config/apiConfig';
 import apiHealthCheck from '../utils/apiHealthCheck';
+import { safeErrorLog, createSafeError } from '../utils/safeErrorUtils';
 
 // Get the properly configured base URL
 const API_BASE_URL = apiConfig.getBaseUrl();
@@ -26,22 +27,20 @@ api.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log(`API Request: ${config.method?.toUpperCase()} ${config.url}`, { token: token.substring(0, 20) + '...' });
-    } else {
-      console.log(`API Request: ${config.method?.toUpperCase()} ${config.url} - No token`);
     }
     
-    // Add request metadata for debugging
+    // Add request metadata for debugging (avoid circular references)
     config.metadata = {
       startTime: Date.now(),
-      url: `${API_BASE_URL}${config.url}`
+      url: `${API_BASE_URL}${config.url}`,
+      method: config.method?.toUpperCase()
     };
     
     return config;
   },
   (error) => {
     if (apiConfig.isDevelopment) {
-      console.error('API Request Error:', error);
+      safeErrorLog('API Request Error:', error);
     }
     return Promise.reject(error);
   }
@@ -50,22 +49,28 @@ api.interceptors.request.use(
 // Enhanced response interceptor with better error handling
 api.interceptors.response.use(
   (response) => {
-    console.log(`API Response: ${response.config.method?.toUpperCase()} ${response.config.url}`, { 
+    // Clone response to avoid circular references
+    const clonedResponse = {
+      data: response.data,
       status: response.status,
-      dataLength: JSON.stringify(response.data).length
-    });
-    return response;
+      statusText: response.statusText,
+      headers: response.headers,
+      config: response.config
+    };
+    return clonedResponse;
   },
   async (error) => {
     const originalRequest = error.config;
-    console.error(`API Error: ${originalRequest?.method?.toUpperCase()} ${originalRequest?.url}`, {
-      status: error.response?.status,
-      message: error.response?.data?.message || error.message
+    
+    // Use safe error logging to prevent circular references
+    safeErrorLog('API Error:', error, {
+      method: originalRequest?.method?.toUpperCase(),
+      url: originalRequest?.url,
+      status: error.response?.status
     });
     
     // Handle 401 unauthorized - use AuthContext handler if available
     if (error.response?.status === 401) {
-      console.log('401 Unauthorized - token might be invalid');
       if (handleAuthError) {
         handleAuthError();
       }
@@ -77,7 +82,6 @@ api.interceptors.response.use(
       
       if (retryCount < apiConfig.retryAttempts) {
         originalRequest._retryCount = retryCount + 1;
-        console.log(`Retrying request (${retryCount + 1}/${apiConfig.retryAttempts})`);
         
         // Wait before retry
         await new Promise(resolve => setTimeout(resolve, apiConfig.retryDelay));
@@ -85,7 +89,20 @@ api.interceptors.response.use(
       }
     }
     
-    return Promise.reject(error);
+    // Create a clean error object without circular references
+    const errorMessage = error.response?.data?.message || error.message || 'Request failed';
+    const cleanError = new Error(errorMessage);
+    cleanError.status = error.response?.status;
+    cleanError.config = error.config;
+    cleanError.originalError = error; // Keep reference to original for debugging
+    
+    console.log('Axios interceptor creating clean error:', {
+      message: errorMessage,
+      status: cleanError.status,
+      originalStatus: error.response?.status
+    });
+    
+    return Promise.reject(cleanError);
   }
 );
 
@@ -101,7 +118,14 @@ export const authAPI = {
 
 // Employee API
 export const employeeAPI = {
-  getAll: (params) => api.get('/employees', { params }),
+  getAll: async (params) => {
+    try {
+      const response = await api.get('/employees', { params });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch employees');
+    }
+  },
   getById: (id) => api.get(`/employees/${id}`),
   create: (employeeData) => api.post('/employees', employeeData),
   update: (id, employeeData) => api.put(`/employees/${id}`, employeeData),
@@ -268,7 +292,24 @@ export const payrollAPI = {
       const response = await api.post('/payroll/generate/from-attendance', data);
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to generate payroll from attendance');
+      console.log('=== PAYROLL API ERROR HANDLING ===');
+      console.log('Error:', error);
+      console.log('Error response:', error.response);
+      console.log('Error status:', error.response?.status);
+      console.log('Error data:', error.response?.data);
+      
+      // Create a proper error with status
+      const errorMessage = error.response?.data?.message || 'Failed to generate payroll from attendance';
+      const enhancedError = new Error(errorMessage);
+      enhancedError.status = error.response?.status || 500;
+      enhancedError.originalError = error;
+      
+      console.log('Enhanced error:', {
+        message: enhancedError.message,
+        status: enhancedError.status
+      });
+      
+      throw enhancedError;
     }
   },
   
@@ -345,6 +386,72 @@ export const payrollAPI = {
       return response;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to generate enhanced payslip');
+    }
+  },
+
+  // Generate end-of-month payroll with Sunday exclusion
+  generateEndOfMonthPayroll: async (data) => {
+    try {
+      const response = await api.post('/payroll/generate/end-of-month', data);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to generate end-of-month payroll');
+    }
+  },
+
+  // Calculate working days for a period
+  calculateWorkingDays: async (startDate, endDate) => {
+    try {
+      const response = await api.get('/payroll/calculate/working-days', { 
+        params: { startDate, endDate } 
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to calculate working days');
+    }
+  },
+
+  // Get payroll configuration
+  getConfiguration: async () => {
+    try {
+      const response = await api.get('/payroll/configuration');
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to get payroll configuration');
+    }
+  },
+
+  // Update payroll configuration
+  updateConfiguration: async (configData) => {
+    try {
+      const response = await api.put('/payroll/configuration', configData);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to update payroll configuration');
+    }
+  },
+
+  // Preview payroll generation before finalizing
+  previewPayrollGeneration: async (year, month) => {
+    try {
+      const response = await api.get('/payroll/preview', { 
+        params: { year, month } 
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to preview payroll generation');
+    }
+  },
+
+  // Get payroll generation status and progress
+  getGenerationStatus: async (year, month) => {
+    try {
+      const response = await api.get('/payroll/status', { 
+        params: { year, month } 
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to get payroll generation status');
     }
   },
   

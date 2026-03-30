@@ -16,14 +16,14 @@ const buttonSizes = {
   icon: "h-10 w-10",
 };
 
-const Button = React.forwardRef(({ 
+const Button = React.forwardRef(function Button({ 
   className = '', 
   variant = 'default', 
   size = 'default', 
   asChild = false,
   children,
   ...props 
-}, ref) => {
+}, ref) {
   const Comp = asChild ? 'span' : 'button';
   
   return (

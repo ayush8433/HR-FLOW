@@ -5,27 +5,6 @@ const auth = async (req, res, next) => {
   try {
     const token = req.header('Authorization')?.replace('Bearer ', '');
     
-    // Development mode bypass - allow demo user without token or with demo token
-    if (process.env.NODE_ENV === 'development') {
-      // Allow requests without token or with demo token
-      if (!token || token === 'demo-token' || token === 'dev-token') {
-        const mongoose = require('mongoose');
-        const demoUser = {
-          _id: new mongoose.Types.ObjectId('507f1f77bcf86cd799439011'), // Valid ObjectId
-          email: 'demo@hrflow.com',
-          role: 'admin',
-          status: 'active',
-          permissions: [
-            { resource: 'attendance', actions: ['read', 'create', 'update'] },
-            { resource: 'employees', actions: ['read', 'create', 'update'] },
-            { resource: 'leave', actions: ['read', 'create', 'update'] }
-          ]
-        };
-        req.user = demoUser;
-        return next();
-      }
-    }
-    
     if (!token) {
       return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
@@ -50,25 +29,6 @@ const auth = async (req, res, next) => {
 
 const authorize = (...roles) => {
   return (req, res, next) => {
-    // Development mode bypass
-    if (process.env.NODE_ENV === 'development') {
-      const token = req.header('Authorization')?.replace('Bearer ', '');
-      if (!token || token === 'demo-token' || token === 'dev-token') {
-        const mongoose = require('mongoose');
-        const demoUser = {
-          _id: new mongoose.Types.ObjectId('507f1f77bcf86cd799439011'),
-          role: 'admin',
-          status: 'active',
-          permissions: [
-            { resource: 'attendance', actions: ['read', 'create', 'update'] },
-            { resource: 'employees', actions: ['read', 'create', 'update'] },
-            { resource: 'leave', actions: ['read', 'create', 'update'] }
-          ]
-        };
-        req.user = demoUser;
-      }
-    }
-
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ 
         message: 'Access denied. Insufficient permissions.' 
@@ -121,27 +81,6 @@ const checkEmployeeAccess = (action) => {
     try {
       console.log('=== Employee Access Check ===');
       console.log('Action:', action, 'Target ID:', req.params.id, 'User:', req.user.email, 'Role:', req.user.role);
-
-      // Development mode bypass
-      if (process.env.NODE_ENV === 'development') {
-        const token = req.header('Authorization')?.replace('Bearer ', '');
-        if (!token || token === 'demo-token' || token === 'dev-token') {
-          const mongoose = require('mongoose');
-          const demoUser = {
-            _id: new mongoose.Types.ObjectId('507f1f77bcf86cd799439011'),
-            role: 'admin',
-            status: 'active',
-            permissions: [
-              { resource: 'attendance', actions: ['read', 'create', 'update'] },
-              { resource: 'employees', actions: ['read', 'create', 'update'] },
-              { resource: 'leave', actions: ['read', 'create', 'update'] }
-            ]
-          };
-          req.user = demoUser;
-          console.log('Development mode: Admin access granted');
-          return next(); // Admin has full access
-        }
-      }
 
       const user = req.user;
       const targetEmployeeId = req.params.id;

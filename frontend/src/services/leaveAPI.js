@@ -1,6 +1,9 @@
 import axios from 'axios';
+import apiConfig from '../config/apiConfig';
+import { safeErrorLog, createSafeRequestTransformer } from '../utils/safeErrorUtils';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+// Use the same API configuration as other services
+const API_BASE_URL = apiConfig.getBaseUrl();
 
 // Create axios instance for leave API
 const leaveApi = axios.create({
@@ -9,6 +12,7 @@ const leaveApi = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  transformRequest: [createSafeRequestTransformer()],
 });
 
 // Request interceptor to add auth token
@@ -21,7 +25,40 @@ leaveApi.interceptors.request.use(
     return config;
   },
   (error) => {
+    if (apiConfig.isDevelopment) {
+      safeErrorLog('LeaveAPI Request Error:', error);
+    }
     return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle circular references
+leaveApi.interceptors.response.use(
+  (response) => {
+    // Clone response to avoid circular references
+    const clonedResponse = {
+      data: response.data,
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+      config: response.config
+    };
+    return clonedResponse;
+  },
+  async (error) => {
+    // Use safe error logging to prevent circular references
+    safeErrorLog('LeaveAPI Error:', error, {
+      method: error.config?.method?.toUpperCase(),
+      url: error.config?.url,
+      status: error.response?.status
+    });
+    
+    // Create a clean error object without circular references
+    const cleanError = new Error(error.response?.data?.message || error.message || 'Leave API request failed');
+    cleanError.status = error.response?.status;
+    cleanError.config = error.config;
+    
+    return Promise.reject(cleanError);
   }
 );
 

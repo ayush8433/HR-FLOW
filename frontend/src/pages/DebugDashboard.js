@@ -1,16 +1,17 @@
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { safeSerialize } from '../utils/safeErrorUtils';
 
 const DebugDashboard = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
 
-  console.log('DebugDashboard: Component state', { 
+  console.log('DebugDashboard: Component state', safeSerialize({ 
     user, 
     isAuthenticated, 
     isLoading,
     userId: user?._id,
     userName: user?.profile?.firstName 
-  });
+  }));
 
   return (
     <div className="p-6">

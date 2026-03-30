@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Flow - Set Authentication Token</title>
+</head>
+<body>
+    <h1>Setting HR Flow Authentication Token...</h1>
+    <p>This page will automatically set a valid JWT token and redirect to the main application.</p>
+    
+    <script>
+        // Set the valid JWT token from our fresh admin login
+        const validToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5YmVlZDdhNGFjYzIwZDZiNmQ4YjMzYiIsImlhdCI6MTc3NDg3OTg2NiwiZXhwIjoxNzc1NDg0NjY2fQ.galMhROPBGJjpVKQH7Aj9CVdeBGkhZgv0DQzXeenj_E";
+        
+        // Store in localStorage
+        localStorage.setItem('token', validToken);
+        
+        console.log('Valid JWT token set successfully');
+        
+        // Redirect to main app after 2 seconds
+        setTimeout(() => {
+            window.location.href = 'http://localhost:3000';
+        }, 2000);
+    </script>
+</body>
+</html>

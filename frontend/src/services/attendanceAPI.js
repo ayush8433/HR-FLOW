@@ -94,6 +94,12 @@ const attendanceAPI = {
     return response;
   },
 
+  // Get work duration status for active attendance
+  getWorkDurationStatus: async () => {
+    const response = await api.get('/attendance/work-duration-status');
+    return response;
+  },
+
   // Get payroll summary with attendance details (Admin/HR only)
   getPayrollSummary: async (params = {}) => {
     const response = await api.get('/attendance/admin/payroll-summary', { params });

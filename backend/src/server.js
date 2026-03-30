@@ -23,7 +23,7 @@ const server = http.createServer(app);
 // Configure Socket.IO
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:51779', 'http://127.0.0.1:3000'],
+    origin: process.env.FRONTEND_URL || ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:51779', 'http://127.0.0.1:3000', 'http://127.0.0.1:54520', 'http://localhost:54520'],
     credentials: true
   }
 });
@@ -125,7 +125,7 @@ connectDB();
 // Security middleware
 app.use(helmet());
 app.use(cors({
-  origin: process.env.FRONTEND_URL || ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:51779', 'http://127.0.0.1:3000'],
+  origin: process.env.FRONTEND_URL || ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:51779', 'http://127.0.0.1:3000', 'http://127.0.0.1:54520', 'http://localhost:54520'],
   credentials: true
 }));
 
@@ -278,7 +278,8 @@ const startServer = async () => {
     const attendanceScheduler = require('./services/attendanceScheduler');
     await attendanceScheduler.initialize();
     
-    server.listen(PORT, () => {
+    // Handle potential port conflicts
+    server.listen(PORT, '0.0.0.0', () => {
       if (process.env.NODE_ENV === 'development') {
         console.log(`🚀 Server is running on port ${PORT}`);
         console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -287,6 +288,18 @@ const startServer = async () => {
         console.log(`⏰ Attendance scheduler initialized`);
       }
     });
+    
+    server.on('error', (error) => {
+      if (error.code === 'EADDRINUSE') {
+        console.error(`❌ Port ${PORT} is already in use. Please kill the process using this port or change the PORT.`);
+        console.log(`💡 To find the process: netstat -ano | findstr :${PORT}`);
+        console.log(`💡 To kill the process: taskkill /PID <PID> /F`);
+      } else {
+        console.error('❌ Server error:', error);
+      }
+      process.exit(1);
+    });
+    
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);

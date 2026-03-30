@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Payroll Dropdown</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payroll Dropdown Test</h1>
+        <p>This page tests the payroll employee dropdown functionality.</p>
+        
+        <div class="test-section">
+            <h2>1. API Test</h2>
+            <button onclick="testEmployeeAPI()">Test Employee API</button>
+            <div id="api-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Active Employee Filter Test</h2>
+            <button onclick="testActiveFilter()">Test Active Employee Filtering</button>
+            <div id="filter-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. Dropdown Structure Test</h2>
+            <button onclick="testDropdownStructure()">Test Dropdown Data Structure</button>
+            <div id="structure-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. Manual Selection Test</h2>
+            <p>Open the browser console and navigate to the payroll page to test manual selection.</p>
+            <div id="manual-result" class="info">
+                Instructions:<br>
+                1. Open browser console (F12)<br>
+                2. Navigate to Payroll page<br>
+                3. Click "Create Payroll"<br>
+                4. Try to select an employee from dropdown<br>
+                5. Check console logs for debugging info
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        async function testEmployeeAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="status info">Testing employee API...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/employees`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token') || 'test-token'}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="status success">API Test Successful!</div>
+                    <h4>Response Structure:</h4>
+                    <pre>${JSON.stringify(data, null, 2).substring(0, 1000)}...</pre>
+                    <h4>Summary:</h4>
+                    <ul>
+                        <li>Total employees: ${data.employees?.length || 0}</li>
+                        <li>Has employees array: ${!!data.employees}</li>
+                        <li>Has pagination: ${!!data.pagination}</li>
+                        <li>First employee structure: ${data.employees?.[0] ? JSON.stringify(data.employees[0], null, 2).substring(0, 200) + '...' : 'N/A'}</li>
+                    </ul>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="status error">API Test Failed!</div>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>Solution:</strong> Make sure the backend is running on port 5000 and you have proper authentication.</p>
+                `;
+            }
+        }
+        
+        async function testActiveFilter() {
+            const resultDiv = document.getElementById('filter-result');
+            resultDiv.innerHTML = '<div class="status info">Testing active employee filtering...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/employees`);
+                const data = await response.json();
+                const employees = data.employees || [];
+                
+                const activeEmployees = employees.filter(emp => emp.status === 'active');
+                const terminatedEmployees = employees.filter(emp => emp.status === 'terminated');
+                const otherEmployees = employees.filter(emp => emp.status !== 'active' && emp.status !== 'terminated');
+                
+                resultDiv.innerHTML = `
+                    <div class="status success">Filter Test Successful!</div>
+                    <h4>Employee Status Breakdown:</h4>
+                    <ul>
+                        <li><strong>Total employees:</strong> ${employees.length}</li>
+                        <li><strong>Active employees:</strong> ${activeEmployees.length}</li>
+                        <li><strong>Terminated employees:</strong> ${terminatedEmployees.length}</li>
+                        <li><strong>Other status:</strong> ${otherEmployees.length}</li>
+                    </ul>
+                    <h4>Active Employees (for payroll):</h4>
+                    <pre>${activeEmployees.slice(0, 5).map(emp => 
+                        `- ${emp.profile?.firstName} ${emp.profile?.lastName} (${emp.employment?.employeeId}) - ${emp.status}`
+                    ).join('\\n')}${activeEmployees.length > 5 ? '\\n... and ' + (activeEmployees.length - 5) + ' more' : ''}</pre>
+                    ${terminatedEmployees.length > 0 ? `
+                        <h4>Terminated Employees (excluded from payroll):</h4>
+                        <pre>${terminatedEmployees.slice(0, 3).map(emp => 
+                            `- ${emp.profile?.firstName} ${emp.profile?.lastName} (${emp.employment?.employeeId}) - ${emp.status}`
+                        ).join('\\n')}${terminatedEmployees.length > 3 ? '\\n... and ' + (terminatedEmployees.length - 3) + ' more' : ''}</pre>
+                    ` : ''}
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="status error">Filter Test Failed!</div>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testDropdownStructure() {
+            const resultDiv = document.getElementById('structure-result');
+            resultDiv.innerHTML = '<div class="status info">Testing dropdown data structure...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/employees`);
+                const data = await response.json();
+                const employees = data.employees || [];
+                const activeEmployees = employees.filter(emp => emp.status === 'active');
+                
+                // Test the structure needed for dropdown
+                const dropdownData = activeEmployees.map(emp => ({
+                    _id: emp._id,
+                    displayName: `${emp.profile?.firstName} ${emp.profile?.lastName} (${emp.employment?.employeeId})`,
+                    hasProfile: !!emp.profile,
+                    hasEmployment: !!emp.employment,
+                    hasFirstName: !!emp.profile?.firstName,
+                    hasLastName: !!emp.profile?.lastName,
+                    hasEmployeeId: !!emp.employment?.employeeId
+                }));
+                
+                const invalidEmployees = dropdownData.filter(emp => 
+                    !emp.hasProfile || !emp.hasEmployment || !emp.hasFirstName || !emp.hasLastName || !emp.hasEmployeeId
+                );
+                
+                resultDiv.innerHTML = `
+                    <div class="status ${invalidEmployees.length === 0 ? 'success' : 'error'}">
+                        Structure Test ${invalidEmployees.length === 0 ? 'Successful!' : 'Has Issues!'}
+                    </div>
+                    <h4>Dropdown Data Analysis:</h4>
+                    <ul>
+                        <li><strong>Valid dropdown items:</strong> ${dropdownData.length - invalidEmployees.length}</li>
+                        <li><strong>Invalid items:</strong> ${invalidEmployees.length}</li>
+                    </ul>
+                    ${dropdownData.length > 0 ? `
+                        <h4>Sample Dropdown Items:</h4>
+                        <pre>${dropdownData.slice(0, 5).map(emp => 
+                            `{ _id: "${emp._id}", displayName: "${emp.displayName}" }`
+                        ).join(',\\n')}</pre>
+                    ` : ''}
+                    ${invalidEmployees.length > 0 ? `
+                        <h4>Invalid Employees (missing data):</h4>
+                        <pre>${invalidEmployees.slice(0, 3).map(emp => 
+                            `- ${emp._id}: Profile=${emp.hasProfile}, Employment=${emp.hasEmployment}, Name=${emp.hasFirstName && emp.hasLastName}, ID=${emp.hasEmployeeId}`
+                        ).join('\\n')}</pre>
+                    ` : ''}
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="status error">Structure Test Failed!</div>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        }
+        
+        // Auto-run tests when page loads
+        window.onload = function() {
+            console.log('Payroll Dropdown Test Page Loaded');
+            console.log('Available tests: testEmployeeAPI(), testActiveFilter(), testDropdownStructure()');
+        };
+    </script>
+</body>
+</html>

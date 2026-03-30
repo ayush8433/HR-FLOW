@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { leaveAPI } from '../../services/leaveAPI';
+import { leaveAPI } from '../../services/api';
+import { safeSerialize } from '../../utils/safeErrorUtils';
 
 const ApprovalDashboard = ({ userRole, userId }) => {
-  console.log('ApprovalDashboard: Component rendering with props', { userRole, userId });
+  console.log('🔍 ApprovalDashboard: Component rendering with props', safeSerialize({ userRole, userId }));
   
   const [pendingLeaves, setPendingLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,6 +13,8 @@ const ApprovalDashboard = ({ userRole, userId }) => {
   const [notes, setNotes] = useState('');
   const [approvedDays, setApprovedDays] = useState('');
   const [notifications, setNotifications] = useState([]);
+
+  console.log('🔍 ApprovalDashboard: State initialized', safeSerialize({ loading, pendingLeavesLength: pendingLeaves.length }));
 
   const leaveTypes = {
     annual: 'Annual Leave',
@@ -24,30 +27,31 @@ const ApprovalDashboard = ({ userRole, userId }) => {
   };
 
   useEffect(() => {
-    console.log('ApprovalDashboard: Component mounted', { userRole, userId });
+    console.log('🔍 ApprovalDashboard: Component mounted', safeSerialize({ userRole, userId }));
     fetchPendingLeaves();
   }, [userRole, userId]);
 
   const fetchPendingLeaves = async () => {
+    console.log('🚀 ApprovalDashboard: Starting fetchPendingLeaves');
     setLoading(true);
     try {
-      console.log('ApprovalDashboard: Fetching pending leaves', { userRole, userId });
+      console.log('📡 ApprovalDashboard: Fetching pending leaves', { userRole, userId });
       
       // Simplified API call - no stage parameter needed since any one can approve
       // The backend will handle filtering based on user role
       const response = await leaveAPI.getPendingApprovals();
       
-      console.log('ApprovalDashboard: API response received', { 
+      console.log('✅ ApprovalDashboard: API response received', { 
         userRole,
         responseData: response.data,
-        leavesCount: response?.leaves?.length || 0,
-        leaves: response?.leaves
+        leavesCount: response.data?.leaves?.length || 0,
+        leaves: response.data?.leaves
       });
       
-      setPendingLeaves(response.leaves || []);
+      setPendingLeaves(response.data.leaves || []);
     } catch (error) {
-      console.error('ApprovalDashboard: Error fetching pending approvals:', error);
-      console.error('ApprovalDashboard: Error details:', {
+      console.error('❌ ApprovalDashboard: Error fetching pending approvals:', error);
+      console.error('❌ ApprovalDashboard: Error details:', {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status
@@ -56,6 +60,7 @@ const ApprovalDashboard = ({ userRole, userId }) => {
       setPendingLeaves([]);
     } finally {
       setLoading(false);
+      console.log('🏁 ApprovalDashboard: fetchPendingLeaves completed', { loading: false });
     }
   };
 

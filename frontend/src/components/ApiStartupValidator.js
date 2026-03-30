@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { apiHealthCheck } from '../services/api';
+import { safeErrorLog } from '../utils/safeErrorUtils';
 
 /**
  * API Startup Validator Component
@@ -24,9 +25,37 @@ const ApiStartupValidator = ({ children }) => {
       // Run comprehensive startup validation
       const results = await apiHealthCheck.runStartupValidation();
       
-      setValidationResults(results);
+      // Clone results to avoid circular references
+      const safeResults = {
+        success: results.success || false,
+        configValidation: results.configValidation ? {
+          isValid: results.configValidation.isValid,
+          config: {
+            environment: results.configValidation.config?.environment,
+            baseUrl: results.configValidation.config?.baseUrl,
+            envApiUrl: results.configValidation.config?.envApiUrl
+          },
+          issues: Array.isArray(results.configValidation.issues) ? results.configValidation.issues : []
+        } : null,
+        healthCheck: results.healthCheck ? {
+          isHealthy: results.healthCheck.isHealthy,
+          responseTime: results.healthCheck.responseTime,
+          status: results.healthCheck.status,
+          error: results.healthCheck.error
+        } : null,
+        recommendations: Array.isArray(results.recommendations) ? results.recommendations.map(rec => ({
+          type: rec.type,
+          priority: rec.priority,
+          issue: rec.issue,
+          solution: rec.solution,
+          action: rec.action
+        })) : [],
+        timestamp: results.timestamp
+      };
       
-      if (results.success) {
+      setValidationResults(safeResults);
+      
+      if (safeResults.success) {
         setValidationStatus('success');
         // Show success toast only in development
         if (process.env.NODE_ENV === 'development') {
@@ -34,11 +63,11 @@ const ApiStartupValidator = ({ children }) => {
         }
       } else {
         setValidationStatus('warning');
-        handleValidationIssues(results);
+        handleValidationIssues(safeResults);
       }
     } catch (error) {
       setValidationStatus('error');
-      console.error('API validation failed:', error);
+      safeErrorLog('API validation failed:', error);
       toast.error('API validation failed. Check console for details.');
     }
   };
@@ -57,12 +86,10 @@ const ApiStartupValidator = ({ children }) => {
     const mediumPriorityIssues = recommendations.filter(r => r.priority === 'medium');
     
     if (highPriorityIssues.length > 0) {
-      // Use toast.error instead of toast.warning for consistency
       toast.error(`Critical API configuration issues detected (${highPriorityIssues.length})`, {
         duration: 10000,
       });
     } else if (mediumPriorityIssues.length > 0) {
-      // Use toast.error instead of toast.warning
       toast.error(`API configuration issues detected (${mediumPriorityIssues.length})`, {
         duration: 8000,
       });

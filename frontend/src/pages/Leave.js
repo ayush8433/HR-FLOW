@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { safeSerialize } from '../utils/safeErrorUtils';
 import LeaveRequestForm from '../components/Leave/LeaveRequestForm';
 import LeaveRequestsList from '../components/Leave/LeaveRequestsList';
 import LeaveBalanceCard from '../components/Leave/LeaveBalanceCard';
@@ -7,18 +9,29 @@ import ApprovalDashboard from '../components/Leave/ApprovalDashboard';
 import LeaveStatusTracker from '../components/Leave/LeaveStatusTracker';
 
 const Leave = () => {
+  const { user } = useAuth(); // Use AuthContext instead of localStorage
   const [searchParams] = useSearchParams();
   const [activeView, setActiveView] = useState('dashboard');
-  const [user, setUser] = useState(null);
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [selectedLeaveId, setSelectedLeaveId] = useState(null);
+  const [selectedLeaveId, setSelectedLeaveId] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [forceUpdate, setForceUpdate] = useState(Date.now()); // Force re-render
+
+  console.log('🔍 Leave Component - Current User:', safeSerialize(user));
+  console.log('🔍 Leave Component - User Role:', user?.role);
+  console.log('🔍 Leave Component - Should show request button:', user?.role !== 'admin');
 
   useEffect(() => {
-    // Get user from localStorage or context
-    const userData = JSON.parse(localStorage.getItem('user') || '{}');
-    setUser(userData);
-  }, []);
+    // Close request form if user is admin
+    if (user?.role === 'admin' && showRequestForm) {
+      setShowRequestForm(false);
+    }
+    
+    // Redirect admin from my-requests to dashboard
+    if (user?.role === 'admin' && activeView === 'my-requests') {
+      setActiveView('dashboard');
+    }
+  }, [user, showRequestForm, activeView]);
 
   useEffect(() => {
     // Handle URL parameters for direct navigation
@@ -77,16 +90,18 @@ const Leave = () => {
           Dashboard
         </button>
         
-        <button
-          onClick={() => setActiveView('my-requests')}
-          className={`py-2 px-1 border-b-2 font-medium text-sm ${
-            activeView === 'my-requests'
-              ? 'border-blue-500 text-blue-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-          }`}
-        >
-          My Requests
-        </button>
+        {user?.role !== 'admin' && (
+          <button
+            onClick={() => setActiveView('my-requests')}
+            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              activeView === 'my-requests'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            My Requests
+          </button>
+        )}
 
         {canApprove() && (
           <button
@@ -122,24 +137,29 @@ const Leave = () => {
       {/* Quick Actions */}
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button
-            onClick={() => setShowRequestForm(true)}
-            className="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
-          >
-            <div className="text-2xl mb-2">📝</div>
-            <div className="font-medium text-gray-900">Request Leave</div>
-            <div className="text-sm text-gray-500">Submit a new leave request</div>
-          </button>
+        <div className={`grid gap-4 ${user?.role === 'admin' ? 'grid-cols-1 md:grid-cols-1' : 'grid-cols-1 md:grid-cols-3'}`}>
+          {console.log('Leave Dashboard - User Role:', user?.role, 'Show Request Button:', user?.role !== 'admin')}
+          {user?.role !== 'admin' && (
+            <button
+              onClick={() => setShowRequestForm(true)}
+              className="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+            >
+              <div className="text-2xl mb-2">📝</div>
+              <div className="font-medium text-gray-900">Request Leave</div>
+              <div className="text-sm text-gray-500">Submit a new leave request</div>
+            </button>
+          )}
           
-          <button
-            onClick={() => setActiveView('my-requests')}
-            className="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
-          >
-            <div className="text-2xl mb-2">📋</div>
-            <div className="font-medium text-gray-900">My Requests</div>
-            <div className="text-sm text-gray-500">View your leave history</div>
-          </button>
+          {user?.role !== 'admin' && (
+            <button
+              onClick={() => setActiveView('my-requests')}
+              className="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+            >
+              <div className="text-2xl mb-2">📋</div>
+              <div className="font-medium text-gray-900">My Requests</div>
+              <div className="text-sm text-gray-500">View your leave history</div>
+            </button>
+          )}
 
           {canApprove() && (
             <button
@@ -179,12 +199,14 @@ const Leave = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-gray-900">My Leave Requests</h2>
-        <button
-          onClick={() => setShowRequestForm(true)}
-          className="btn-primary"
-        >
-          Request Leave
-        </button>
+        {user?.role !== 'admin' && (
+          <button
+            onClick={() => setShowRequestForm(true)}
+            className="btn-primary"
+          >
+            Request Leave
+          </button>
+        )}
       </div>
       
       <LeaveRequestsList
@@ -250,7 +272,8 @@ const Leave = () => {
       {renderContent()}
 
       {/* Leave Request Form Modal */}
-      {showRequestForm && (
+      {console.log('🔍 Modal Check - showRequestForm:', showRequestForm, 'User Role:', user?.role)}
+      {showRequestForm && user?.role !== 'admin' && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
           <div className="relative top-20 mx-auto p-5 border w-11/12 md:w-4/5 lg:w-3/4 shadow-lg rounded-md bg-white">
             <div className="mt-3">

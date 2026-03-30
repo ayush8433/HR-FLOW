@@ -8,10 +8,23 @@ const Select = ({ children, value, onValueChange, defaultValue }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleValueChange = (newValue) => {
+    console.log('=== SELECT VALUE CHANGE ===');
+    console.log('New value:', newValue);
+    console.log('Current value:', currentValue);
+    console.log('onValueChange function:', typeof onValueChange);
+    
     if (value === undefined) {
       setInternalValue(newValue);
     }
-    onValueChange?.(newValue);
+    
+    if (onValueChange) {
+      console.log('Calling onValueChange with:', newValue);
+      onValueChange(newValue);
+    } else {
+      console.log('No onValueChange provided');
+    }
+    
+    console.log('Closing dropdown');
     setIsOpen(false);
   };
 
@@ -73,13 +86,17 @@ const SelectValue = ({ placeholder = '', ...props }) => {
 const SelectContent = ({ className = '', children, ...props }) => {
   const { isOpen } = useContext(SelectContext);
 
+  console.log('=== SELECT CONTENT RENDERING ===');
+  console.log('Is Open:', isOpen);
+
   if (!isOpen) {
     return null;
   }
 
   return (
     <div
-      className={`absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-auto rounded-md border border-gray-200 bg-white text-gray-950 shadow-md ${className}`}
+      className={`absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-auto rounded-md border border-gray-200 bg-white text-gray-950 shadow-lg ${className}`}
+      style={{ zIndex: 9999 }}
       {...props}
     >
       {children}
@@ -90,10 +107,34 @@ const SelectContent = ({ className = '', children, ...props }) => {
 const SelectItem = ({ value, className = '', children, ...props }) => {
   const { onValueChange } = useContext(SelectContext);
 
+  const handleMouseDown = (e) => {
+    console.log('=== SELECT ITEM MOUSEDOWN ===');
+    console.log('Value:', value);
+    console.log('Event:', e);
+    console.log('onValueChange function:', typeof onValueChange);
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (onValueChange) {
+      onValueChange(value);
+    } else {
+      console.error('onValueChange is not available!');
+    }
+  };
+
+  const handleClick = (e) => {
+    console.log('=== SELECT ITEM CLICK ===');
+    console.log('Value:', value);
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   return (
     <div
       className={`relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none hover:bg-gray-100 focus:bg-gray-100 ${className}`}
-      onClick={() => onValueChange(value)}
+      onMouseDown={handleMouseDown}
+      onClick={handleClick}
       {...props}
     >
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">

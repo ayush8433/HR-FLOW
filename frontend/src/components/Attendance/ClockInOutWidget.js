@@ -63,53 +63,32 @@ const ClockInOutWidget = () => {
     }
   }, []);
 
-  // Get work duration status for active attendance
-  const { data: workDurationData } = useQuery(
-    ['workDurationStatus', userId],
-    () => attendanceAPI.getWorkDurationStatus(),
-    {
-      enabled: isAuthenticated && userId !== 'anonymous' && userRole !== 'admin',
-      refetchInterval: 30000, // Refresh every 30 seconds
-      cacheTime: 15000,
-      staleTime: 10000
-    }
-  );
-
-  // Get today's attendance - always call the hook but handle conditional logic inside
+  // Get today's attendance - always call hook but handle conditional logic inside
   const { data: todayAttendanceData, isLoading, refetch } = useQuery(
     ['todayAttendance', userId, userEmail, new Date().toISOString().slice(0, 10)],
     () => attendanceAPI.getTodayAttendance(),
     {
-      refetchInterval: isAuthenticated && !!userId && userId !== 'anonymous' && userRole !== 'admin' ? 60000 : false,
-      cacheTime: 30000,
-      staleTime: 15000,
+      refetchInterval: isAuthenticated && !!userId && userId !== 'anonymous' ? 120000 : false, // Refresh every 2 minutes instead of 1
+      cacheTime: 60000,
+      staleTime: 30000,
       enabled: true, // Always enabled to keep hook count consistent
       onSuccess: (data) => {
-        if (process.env.NODE_ENV === 'development' && isAuthenticated && userId !== 'anonymous' && userRole !== 'admin') {
-          console.log('ClockInOutWidget: API Success for user', userId, ':', data);
-          console.log('ClockInOutWidget: attendances array:', data?.attendances);
-          console.log('ClockInOutWidget: data structure:', JSON.stringify(data, null, 2));
-        }
+        // Debug removed to reduce console noise
       },
       onError: (error) => {
-        if (process.env.NODE_ENV === 'development' && isAuthenticated && userId !== 'anonymous' && userRole !== 'admin') {
-          console.log('Query Error for user', userId, ':', error);
-        }
+        // Debug removed to reduce console noise
       }
     }
   );
 
-  // Extract the current user's attendance record (not just the first one)
-  // Only process if user is authenticated and not admin
-  const todayAttendance = (isAuthenticated && userId !== 'anonymous' && userRole !== 'admin') 
+  // Extract current user's attendance record (not just first one)
+  // Process for all authenticated users including admins
+  const todayAttendance = (isAuthenticated && userId !== 'anonymous') 
     ? (() => {
         // Handle different API response structures
         const attendances = todayAttendanceData?.attendances || todayAttendanceData?.data?.attendances || [];
         
-        if (process.env.NODE_ENV === 'development' && userId !== 'anonymous') {
-          console.log('ClockInOutWidget: Processing attendances:', attendances);
-          console.log('ClockInOutWidget: Raw data:', todayAttendanceData);
-        }
+        // Debug removed to reduce console noise
         
         return attendances.find(att => {
           // Handle both populated and non-populated employee fields
@@ -122,13 +101,7 @@ const ClockInOutWidget = () => {
           const employeeIdStr = employeeId?.toString();
           const userIdStr = userId?.toString();
           
-          if (process.env.NODE_ENV === 'development' && userId !== 'anonymous') {
-            console.log('ClockInOutWidget: Comparing IDs:', {
-              employeeId: employeeIdStr,
-              userId: userIdStr,
-              match: employeeIdStr === userIdStr
-            });
-          }
+          // Debug removed to reduce console noise
           
           return employeeIdStr === userIdStr;
         });
@@ -137,28 +110,28 @@ const ClockInOutWidget = () => {
   
   // Calculate isClockedIn early to avoid temporal dead zone
   const isClockedIn = !!(todayAttendance?.clockIn?.time && !todayAttendance?.clockOut?.time);
+
+  // Get work duration status for active attendance - only poll when user is clocked in
+  const { data: workDurationData } = useQuery(
+    ['workDurationStatus', userId],
+    () => attendanceAPI.getWorkDurationStatus(),
+    {
+      enabled: isAuthenticated && userId !== 'anonymous' && isClockedIn,
+      refetchInterval: isClockedIn ? 60000 : false, // Only refresh when clocked in
+      cacheTime: 30000,
+      staleTime: 20000,
+      onError: (error) => {
+        // Handle 404 gracefully - don't show error for expected "no active attendance" responses
+        if (error.response?.status !== 404) {
+          console.error('Work duration status error:', error);
+        }
+      }
+    }
+  );
   const isLate = todayAttendance?.status === 'late';
   const lateMinutes = todayAttendance?.shiftDetails?.lateMinutes || 0;
   
-  // Debug logging in development (limited and throttled)
-  const debugLogRef = React.useRef(0);
-  if (process.env.NODE_ENV === 'development' && userId !== 'anonymous' && debugLogRef.current % 5 === 0) {
-    debugLogRef.current += 1;
-    console.log('=== ATTENDANCE DEBUG ===');
-    console.log('Current User ID:', userId);
-    console.log('User Email:', userEmail);
-    console.log('User Role:', userRole);
-    console.log('Attendances Array Length:', todayAttendanceData?.attendances?.length || 0);
-    console.log('Attendances Array:', todayAttendanceData?.attendances);
-    console.log('Filtered Attendance for Current User:', todayAttendance);
-    console.log('ClockIn Time:', todayAttendance?.clockIn?.time);
-    console.log('ClockOut Time:', todayAttendance?.clockOut?.time);
-    console.log('Final isClockedIn:', isClockedIn);
-    console.log('Button should show:', isClockedIn ? 'Clock Out' : 'Clock In');
-    console.log('========================');
-  } else {
-    debugLogRef.current += 1;
-  }
+  // Debug logging removed to reduce console noise
 
   // Get current month's late arrival summary - always call the hook
   const { data: historyData } = useQuery(
@@ -201,7 +174,8 @@ const ClockInOutWidget = () => {
 
   // Clock in mutation
   const clockInMutation = useMutation(attendanceAPI.clockIn, {
-    onSuccess: (data) => {
+    onSuccess: (response) => {
+      const data = response.data || response;
       // Show success message with access level information
       let successMessage = data.message || 'Clocked in successfully!';
       
@@ -367,7 +341,8 @@ const ClockInOutWidget = () => {
 
   // Clock out mutation
   const clockOutMutation = useMutation(attendanceAPI.clockOut, {
-    onSuccess: (data) => {
+    onSuccess: (response) => {
+      const data = response.data || response;
       toast.success(data.message || 'Clocked out successfully!', { duration: 4000 });
       queryClient.invalidateQueries(['todayAttendance', userId]);
       queryClient.invalidateQueries(['attendanceHistory', userId]);
@@ -599,40 +574,14 @@ const ClockInOutWidget = () => {
             <button 
               onClick={async () => {
                 try {
-                  const response = await fetch('/api/attendance/demo/clear', {
-                    method: 'DELETE',
-                    headers: {
-                      'Authorization': `Bearer ${localStorage.getItem('token')}`
-                    }
-                  });
-                  if (response.ok) {
-                    toast.success('Demo data cleared successfully!');
-                    refetch();
-                  } else {
-                    toast.error('Failed to clear demo data');
-                  }
-                } catch (error) {
-                  toast.error('Error clearing demo data');
-                }
-              }}
-              className="px-2 py-1 text-xs bg-orange-500 text-white rounded hover:bg-orange-600"
-            >
-              Clear Demo
-            </button>
-            <button 
-              onClick={async () => {
-                try {
-                  console.log('Manual API call to /attendance/today');
                   const response = await fetch('/api/attendance/today', {
                     headers: {
                       'Authorization': `Bearer ${localStorage.getItem('token')}`
                     }
                   });
                   const data = await response.json();
-                  console.log('Manual API response:', data);
                   toast.success('Manual API call completed - check console');
                 } catch (error) {
-                  console.error('Manual API call error:', error);
                   toast.error('Manual API call failed');
                 }
               }}
@@ -1000,7 +949,6 @@ const ClockInOutWidget = () => {
               att.clockIn?.time && !att.clockOut?.time
             );
             if (anyAttendance) {
-              console.log('Emergency clock out for attendance:', anyAttendance._id);
               clockOutMutation.mutate({
                 location,
                 networkInfo

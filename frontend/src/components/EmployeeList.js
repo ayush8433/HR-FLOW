@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { employeeAPI } from '../services/api';
-import EmployeeForm from './EmployeeForm';
-import EmployeeProfile from './EmployeeProfile';
 import { useAuth } from '../contexts/AuthContext';
+import { employeeAPI } from '../services/api';
+import { safeSerialize } from '../utils/safeErrorUtils';
+import EmployeeProfile from './EmployeeProfile';
+import EmployeeForm from './EmployeeForm';
 
 const EmployeeList = () => {
   const { user } = useAuth();
@@ -26,7 +27,7 @@ const EmployeeList = () => {
     sortOrder: 'asc'
   });
 
-  console.log('EmployeeList: Component rendering', { user: user?.role, loading, employeeCount: employees.length });
+  console.log('EmployeeList: Component rendering', safeSerialize({ user: user?.role, loading, employeeCount: employees.length }));
 
   const departments = ['Management', 'Human Resources', 'Engineering', 'Sales', 'Marketing', 'Finance'];
   const positions = ['CEO', 'Manager', 'Team Lead', 'Senior Developer', 'Junior Developer', 'HR Manager', 'Sales Representative'];
@@ -328,47 +329,48 @@ const EmployeeList = () => {
 
       {/* Employee Table */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+        <div className="overflow-x-auto max-w-full">
+          <div className="inline-block min-w-full align-middle">
+            <table className="w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th 
                   onClick={() => handleSort('profile.firstName')}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                  className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
                 >
                   Name {filters.sortBy === 'profile.firstName' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
                 </th>
                 <th 
                   onClick={() => handleSort('email')}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                  className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 hidden lg:table-cell"
                 >
                   Email {filters.sortBy === 'email' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
                 </th>
                 <th 
                   onClick={() => handleSort('employment.employeeId')}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                  className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
                 >
-                  Employee ID {filters.sortBy === 'employment.employeeId' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
+                  ID {filters.sortBy === 'employment.employeeId' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
                 </th>
                 <th 
                   onClick={() => handleSort('employment.department')}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                  className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 hidden md:table-cell"
                 >
-                  Department {filters.sortBy === 'employment.department' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
+                  Dept {filters.sortBy === 'employment.department' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
                 </th>
                 <th 
                   onClick={() => handleSort('employment.position')}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                  className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 hidden sm:table-cell"
                 >
                   Position {filters.sortBy === 'employment.position' && (filters.sortOrder === 'asc' ? '↑' : '↓')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden xl:table-cell">
                   Role
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -384,64 +386,64 @@ const EmployeeList = () => {
                   
                   return (
                     <tr key={employee._id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-2 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="flex-shrink-0 h-10 w-10">
-                            <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-                              <span className="text-sm font-medium text-gray-600">
+                          <div className="flex-shrink-0 h-8 w-8">
+                            <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
+                              <span className="text-xs font-medium text-gray-600">
                                 {employee.profile?.firstName?.charAt(0)}{employee.profile?.lastName?.charAt(0)}
                               </span>
                             </div>
                           </div>
-                          <div className="ml-4">
+                          <div className="ml-3">
                             <div className="text-sm font-medium text-gray-900">
                               {employee.profile?.firstName} {employee.profile?.lastName}
                             </div>
-                            <div className="text-sm text-gray-500">
+                            <div className="text-xs text-gray-500">
                               {employee.employment?.employeeId}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 hidden lg:table-cell">
                         {employee.email}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
                         {employee.employment?.employeeId}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">
                         {employee.employment?.department}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">
                         {employee.employment?.position}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-2 whitespace-nowrap hidden xl:table-cell">
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleColor(employee.role)}`}>
                           {employee.role?.charAt(0).toUpperCase() + employee.role?.slice(1)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-2 whitespace-nowrap">
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(employee.status)}`}>
                           {employee.status?.charAt(0).toUpperCase() + employee.status?.slice(1).replace('-', ' ')}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <div className="flex space-x-2">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                        <div className="flex space-x-1">
                           <button
                             onClick={() => handleViewEmployee(employee._id)}
-                            className="text-blue-600 hover:text-blue-900"
+                            className="text-blue-600 hover:text-blue-900 text-xs"
                           >
                             View
                           </button>
                           <button
                             onClick={() => handleEditEmployee(employee._id)}
-                            className="text-indigo-600 hover:text-indigo-900"
+                            className="text-indigo-600 hover:text-indigo-900 text-xs"
                           >
                             Edit
                           </button>
                           <button
                             onClick={() => handleDelete(employee._id)}
-                            className="text-red-600 hover:text-red-900"
+                            className="text-red-600 hover:text-red-900 text-xs"
                           >
                             Delete
                           </button>
@@ -452,13 +454,14 @@ const EmployeeList = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="8" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="8" className="px-3 py-8 text-center text-gray-500">
                     No employees found
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Pagination */}

@@ -17,7 +17,9 @@ import {
   MapPin,
   Clock,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
+  Calculator,
+  Info
 } from 'lucide-react';
 import { payrollAPI } from '../../services/api';
 import { formatCurrency, formatDate } from '../../utils/formatters';
@@ -595,6 +597,84 @@ const PayrollDetails = ({ payrollId, onEdit, onBack }) => {
                 <div className="text-sm text-gray-600">Overtime Hours</div>
               </div>
             )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Calculation Metadata */}
+      {payroll.calculationMetadata && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Calculator className="h-5 w-5 mr-2" />
+              Calculation Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-gray-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">
+                  {payroll.calculationMetadata.eligibleWorkingDays}
+                </div>
+                <div className="text-sm text-gray-600">Eligible Working Days</div>
+              </div>
+              <div className="text-center p-4 bg-gray-50 rounded-lg">
+                <div className="text-2xl font-bold text-green-600">
+                  {formatCurrency(payroll.calculationMetadata.dailyRate)}
+                </div>
+                <div className="text-sm text-gray-600">Daily Rate</div>
+              </div>
+              <div className="text-center p-4 bg-gray-50 rounded-lg">
+                <div className="text-2xl font-bold text-purple-600">
+                  {payroll.calculationMetadata.calendarDays}
+                </div>
+                <div className="text-sm text-gray-600">Calendar Days</div>
+              </div>
+              <div className="text-center p-4 bg-gray-50 rounded-lg">
+                <Badge className={payroll.calculationMetadata.sundayExclusionEnabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                  {payroll.calculationMetadata.sundayExclusionEnabled ? 'Enabled' : 'Disabled'}
+                </Badge>
+                <div className="text-sm text-gray-600 mt-2">Sunday Exclusion</div>
+              </div>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start space-x-2">
+                <Info className="h-5 w-5 text-blue-600 mt-0.5" />
+                <div>
+                  <h4 className="font-medium text-blue-900">Calculation Method</h4>
+                  <p className="text-sm text-blue-800 mt-1">
+                    This payroll was calculated using the <strong>{payroll.calculationMetadata.basis?.replace('_', ' ')}</strong> method.
+                    {payroll.calculationMetadata.sundayExclusionEnabled && (
+                      <> Sundays were excluded from working day calculations.</>
+                    )}
+                    {payroll.calculationMetadata.excludedDays && payroll.calculationMetadata.excludedDays.length > 0 && (
+                      <> {payroll.calculationMetadata.excludedDays.length} day(s) were excluded from calculations.</>
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {payroll.calculationMetadata.excludedDays && payroll.calculationMetadata.excludedDays.length > 0 && (
+              <div>
+                <h4 className="font-medium text-gray-900 mb-2">Excluded Days</h4>
+                <div className="space-y-2 max-h-32 overflow-y-auto">
+                  {payroll.calculationMetadata.excludedDays.map((day, index) => (
+                    <div key={index} className="flex items-center justify-between text-sm bg-gray-50 p-2 rounded">
+                      <span>{formatDate(day.date)}</span>
+                      <Badge variant="outline" className="text-xs">
+                        {day.reason}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="text-xs text-gray-500">
+              Calculated on: {formatDate(payroll.calculationMetadata.calculationDate)}
+            </div>
           </CardContent>
         </Card>
       )}

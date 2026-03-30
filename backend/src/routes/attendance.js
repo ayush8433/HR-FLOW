@@ -32,6 +32,8 @@ const {
   overrideAttendanceStatus,
   getAbsentOverrides,
   manualAbsentDetection,
+  retroactiveAbsentDetection,
+  processAbsentRange,
   manualAutoClockOut,
   getSchedulerStatus,
   getEmployeeAttendance,
@@ -206,6 +208,18 @@ router.get('/admin/absent-overrides',
 router.post('/admin/process-absent', 
   authorize('admin'),
   manualAbsentDetection
+);
+
+// Retroactive absent detection for specific date ranges (Admin only)
+router.post('/admin/retroactive-absent', 
+  authorize('admin'),
+  retroactiveAbsentDetection
+);
+
+// Process absent detection for specific date ranges (Admin only)
+router.post('/admin/process-absent-range', 
+  authorize('admin'),
+  processAbsentRange
 );
 
 // Manual trigger for auto clock-out (Admin only)

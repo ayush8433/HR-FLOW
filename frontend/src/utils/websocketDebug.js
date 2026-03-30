@@ -10,7 +10,9 @@ export const debugWebSocketConnection = async () => {
   
   // Test basic connectivity
   try {
-    const response = await fetch('http://localhost:5000/api/health');
+    const apiConfig = require('../config/apiConfig').default;
+    const healthUrl = `${apiConfig.getBaseUrl()}/health`;
+    const response = await fetch(healthUrl);
     const health = await response.json();
     console.log('Backend Health:', health);
   } catch (error) {

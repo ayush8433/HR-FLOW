@@ -60,8 +60,8 @@ const PayrollList = () => {
       });
 
       const response = await payrollAPI.getPayrolls(params);
-      setPayrolls(response.payrolls);
-      setPagination(response.pagination);
+      setPayrolls(response.data.payrolls);
+      setPagination(response.data.pagination);
     } catch (err) {
       setError(err.message);
     } finally {

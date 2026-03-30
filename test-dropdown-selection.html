@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dropdown Selection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-dropdown {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .dropdown-trigger {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            width: 100%;
+            text-align: left;
+        }
+        .dropdown-content {
+            position: absolute;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            width: 100%;
+            z-index: 9999;
+            margin-top: 4px;
+            display: none;
+        }
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+        .dropdown-item.selected {
+            background-color: #007bff;
+            color: white;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        .debug-info {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dropdown Selection Test</h1>
+        <p>This page tests the dropdown selection functionality with debugging.</p>
+        
+        <div class="test-dropdown">
+            <h2>Test Dropdown</h2>
+            <div style="position: relative;">
+                <button class="dropdown-trigger" onclick="toggleDropdown()">
+                    <span id="selected-value">Select an employee...</span>
+                    <span style="float: right;">▼</span>
+                </button>
+                <div id="dropdown-content" class="dropdown-content">
+                    <div class="dropdown-item" onclick="selectItem('emp1', 'John Doe (EMP001)')">John Doe (EMP001)</div>
+                    <div class="dropdown-item" onclick="selectItem('emp2', 'Jane Smith (EMP002)')">Jane Smith (EMP002)</div>
+                    <div class="dropdown-item" onclick="selectItem('emp3', 'Bob Johnson (EMP003)')">Bob Johnson (EMP003)</div>
+                    <div class="dropdown-item" onclick="selectItem('emp4', 'Alice Brown (EMP004)')">Alice Brown (EMP004)</div>
+                    <div class="dropdown-item" onclick="selectItem('emp5', 'Charlie Wilson (EMP005)')">Charlie Wilson (EMP005)</div>
+                </div>
+            </div>
+            
+            <div class="status info">
+                <strong>Instructions:</strong><br>
+                1. Click the dropdown button to open it<br>
+                2. Click on any employee name to select them<br>
+                3. Check the debug info below for event details<br>
+                4. Open browser console (F12) for additional debugging
+            </div>
+            
+            <div id="selection-result" class="status" style="display: none;"></div>
+            
+            <h3>Debug Information:</h3>
+            <div id="debug-info" class="debug-info">No events yet...</div>
+        </div>
+        
+        <div class="test-dropdown">
+            <h2>Event Testing</h2>
+            <button onclick="testEvents()">Test Event Types</button>
+            <button onclick="clearDebug()">Clear Debug</button>
+            <div id="event-result" class="status" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let isDropdownOpen = false;
+        let selectedValue = '';
+        let debugLog = [];
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.push(`[${timestamp}] ${message}`);
+            updateDebugInfo();
+            console.log(message);
+        }
+
+        function updateDebugInfo() {
+            document.getElementById('debug-info').textContent = debugLog.join('\n');
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdown-content');
+            isDropdownOpen = !isDropdownOpen;
+            
+            if (isDropdownOpen) {
+                dropdown.style.display = 'block';
+                log('Dropdown opened');
+                
+                // Add click outside listener
+                setTimeout(() => {
+                    document.addEventListener('click', handleClickOutside);
+                }, 100);
+            } else {
+                dropdown.style.display = 'none';
+                log('Dropdown closed');
+                document.removeEventListener('click', handleClickOutside);
+            }
+        }
+
+        function handleClickOutside(event) {
+            const dropdown = document.getElementById('dropdown-content');
+            const trigger = document.querySelector('.dropdown-trigger');
+            
+            if (!dropdown.contains(event.target) && !trigger.contains(event.target)) {
+                if (isDropdownOpen) {
+                    toggleDropdown();
+                    log('Dropdown closed due to click outside');
+                }
+            }
+        }
+
+        function selectItem(value, displayText) {
+            log(`=== SELECTION EVENT ===`);
+            log(`Value: ${value}`);
+            log(`Display Text: ${displayText}`);
+            log(`Event Type: click`);
+            log(`Target: ${event.target.textContent}`);
+            
+            selectedValue = value;
+            document.getElementById('selected-value').textContent = displayText;
+            
+            // Update visual selection
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Show success message
+            const resultDiv = document.getElementById('selection-result');
+            resultDiv.className = 'status success';
+            resultDiv.textContent = `Successfully selected: ${displayText}`;
+            resultDiv.style.display = 'block';
+            
+            // Close dropdown
+            if (isDropdownOpen) {
+                toggleDropdown();
+                log('Dropdown closed after selection');
+            }
+            
+            log(`Selection completed successfully`);
+        }
+
+        function testEvents() {
+            log('=== EVENT TESTING ===');
+            
+            const dropdown = document.getElementById('dropdown-content');
+            const items = dropdown.querySelectorAll('.dropdown-item');
+            
+            items.forEach((item, index) => {
+                // Test different event types
+                item.addEventListener('mousedown', (e) => {
+                    log(`MOUSEDOWN on item ${index}: ${e.target.textContent}`);
+                });
+                
+                item.addEventListener('mouseup', (e) => {
+                    log(`MOUSEUP on item ${index}: ${e.target.textContent}`);
+                });
+                
+                item.addEventListener('click', (e) => {
+                    log(`CLICK on item ${index}: ${e.target.textContent}`);
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            
+            const resultDiv = document.getElementById('event-result');
+            resultDiv.className = 'status success';
+            resultDiv.textContent = 'Event listeners added. Try clicking items and check debug info.';
+            resultDiv.style.display = 'block';
+        }
+
+        function clearDebug() {
+            debugLog = [];
+            updateDebugInfo();
+            log('Debug log cleared');
+        }
+
+        // Initialize
+        log('Dropdown test page loaded');
+        log('Ready to test selection functionality');
+    </script>
+</body>
+</html>

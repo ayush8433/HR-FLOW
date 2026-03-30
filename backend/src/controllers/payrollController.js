@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Attendance = require('../models/Attendance');
 const PayrollService = require('../services/payrollService');
 const moment = require('moment');
+require('dotenv').config(); // Ensure environment variables are loaded
 
 const createPayroll = async (req, res) => {
   try {
@@ -364,39 +365,6 @@ const generatePayslip = async (req, res) => {
 
 const getPayrollStats = async (req, res) => {
   try {
-    
-    // Check if we're using demo database
-    const isDemoMode = process.env.MONGODB_URI === 'demo' || !process.env.MONGODB_URI || process.env.NODE_ENV === 'demo';
-    
-    if (isDemoMode) {
-      
-      // Return demo stats with consistent structure
-      const summary = {
-        totalPayrolls: 12,
-        totalGrossEarnings: 48000,
-        totalNetPay: 42000,
-        totalDeductions: 6000,
-        byStatus: {
-          draft: 2,
-          calculated: 3,
-          approved: 4,
-          processed: 2,
-          paid: 1
-        }
-      };
-      
-      res.json({
-        message: 'Payroll statistics retrieved successfully',
-        stats: summary,
-        period: { 
-          start: moment().startOf('month').toDate(),
-          end: moment().endOf('month').toDate()
-        }
-      });
-      return;
-    }
-
-    // Original mongoose code for production database
     const { startDate, endDate, department } = req.query;
     
     // Default to current month
@@ -460,9 +428,7 @@ const getPayrollStats = async (req, res) => {
       period: { start, end }
     });
   } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Get payroll stats error:', error);
-    }
+    console.error('Get payroll stats error:', error);
     res.status(500).json({ message: 'Server error while fetching payroll statistics' });
   }
 };
@@ -626,6 +592,468 @@ const generateEnhancedPayslip = async (req, res) => {
   }
 };
 
+// Trigger end-of-month payroll generation with enhanced features
+const triggerEndOfMonthPayroll = async (req, res) => {
+  try {
+    const { year, month, autoApprove = false, regenerateExisting = false } = req.body;
+
+    if (!['admin', 'hr'].includes(req.user.role)) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    // Enhanced validation
+    const currentYear = year || moment().year();
+    const currentMonth = month || moment().month() + 1;
+    
+    // Validate year and month
+    if (!currentYear || currentYear < 2020 || currentYear > 2030) {
+      return res.status(400).json({ 
+        message: 'Invalid year specified',
+        details: 'Year must be between 2020 and 2030'
+      });
+    }
+    
+    if (!currentMonth || currentMonth < 1 || currentMonth > 12) {
+      return res.status(400).json({ 
+        message: 'Invalid month specified',
+        details: 'Month must be between 1 and 12'
+      });
+    }
+
+    console.log(`Starting payroll generation for ${currentYear}-${currentMonth} by user ${req.user.id}`);
+
+    const result = await PayrollService.generateEndOfMonthPayroll(
+      currentYear, 
+      currentMonth, 
+      autoApprove, 
+      { regenerateExisting }
+    );
+
+    if (result.success) {
+      res.status(201).json({
+        ...result,
+        metadata: {
+          ...result.metadata,
+          triggeredBy: req.user.id,
+          triggeredAt: new Date(),
+          requestParameters: {
+            year: currentYear,
+            month: currentMonth,
+            autoApprove,
+            regenerateExisting
+          }
+        }
+      });
+    } else {
+      res.status(400).json({
+        ...result,
+        metadata: {
+          triggeredBy: req.user.id,
+          triggeredAt: new Date(),
+          requestParameters: {
+            year: currentYear,
+            month: currentMonth,
+            autoApprove,
+            regenerateExisting
+          }
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Trigger end-of-month payroll error:', error);
+    res.status(500).json({ 
+      message: 'Server error while triggering end-of-month payroll',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error',
+      timestamp: new Date(),
+      requestId: req.id
+    });
+  }
+};
+
+// Calculate working days for a period
+const calculateWorkingDays = async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+
+    if (!startDate || !endDate) {
+      return res.status(400).json({ message: 'Start date and end date are required' });
+    }
+
+    const result = await PayrollService.calculateWorkingDays(startDate, endDate);
+
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(400).json(result);
+    }
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Calculate working days error:', error);
+    }
+    res.status(500).json({ message: 'Server error while calculating working days' });
+  }
+};
+
+// Get payroll configuration
+const getPayrollConfiguration = async (req, res) => {
+  try {
+    console.log('🔧 [DEBUG] getPayrollConfiguration called by user:', req.user?.email, 'role:', req.user?.role);
+    
+    console.log('🔧 [DEBUG] Calling PayrollService.getPayrollConfiguration');
+    const result = await PayrollService.getPayrollConfiguration();
+
+    if (result.success) {
+      console.log('🔧 [DEBUG] PayrollService returned success');
+      res.json({
+        ...result,
+        metadata: {
+          requestedBy: req.user?.id || 'anonymous',
+          requestedAt: new Date()
+        }
+      });
+    } else {
+      console.log('🔧 [DEBUG] PayrollService returned failure:', result);
+      res.status(400).json({
+        ...result,
+        metadata: {
+          requestedBy: req.user?.id || 'anonymous',
+          requestedAt: new Date()
+        }
+      });
+    }
+  } catch (error) {
+    console.error('🔥 [ERROR] Get payroll configuration error:', error);
+    console.error('🔥 [ERROR] Stack trace:', error.stack);
+    // Return default configuration as fallback instead of 500 error
+    console.log('🔧 [DEBUG] Returning fallback configuration due to error');
+    res.json({
+      success: true,
+      configuration: {
+        sundayExclusion: {
+          enabled: true,
+          description: 'Exclude Sundays from working day calculations'
+        },
+        workingDayRules: {
+          excludeWeekends: false,
+          excludeHolidays: true,
+          customWorkingDays: [
+            { day: 0, isWorkingDay: false }, // Sunday
+            { day: 1, isWorkingDay: true },  // Monday
+            { day: 2, isWorkingDay: true },  // Tuesday
+            { day: 3, isWorkingDay: true },  // Wednesday
+            { day: 4, isWorkingDay: true },  // Thursday
+            { day: 5, isWorkingDay: true },  // Friday
+            { day: 6, isWorkingDay: true }   // Saturday
+          ]
+        },
+        absenceDeductionRules: {
+          deductForUnapprovedAbsences: true,
+          deductForApprovedLeave: false,
+          halfDayDeductionRate: 0.5,
+          lateDeductionRate: 0
+        },
+        automatedProcessing: {
+          enabled: false,
+          processingDay: 25,
+          processingTime: '23:00',
+          autoApprove: false,
+          notificationEmails: []
+        },
+        salaryCalculation: {
+          basis: 'working_days',
+          overtimeRate: 1.5,
+          includeAllowancesInCalculation: true
+        },
+        holidays: [],
+        company: {
+          name: 'Fallback Company',
+          currency: 'USD',
+          fiscalYearStart: 1
+        }
+      },
+      metadata: {
+        requestedBy: req.user?.id || 'anonymous',
+        requestedAt: new Date(),
+        fallback: true,
+        error: error.message
+      }
+    });
+  }
+};
+
+// Preview payroll calculations before final generation
+const previewPayrollGeneration = async (req, res) => {
+  try {
+    if (!['admin', 'hr'].includes(req.user.role)) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    const { year, month } = req.query;
+    
+    // Enhanced validation
+    const currentYear = year ? parseInt(year) : moment().year();
+    const currentMonth = month ? parseInt(month) : moment().month() + 1;
+    
+    if (!currentYear || currentYear < 2020 || currentYear > 2030) {
+      return res.status(400).json({ 
+        message: 'Invalid year specified',
+        details: 'Year must be between 2020 and 2030'
+      });
+    }
+    
+    if (!currentMonth || currentMonth < 1 || currentMonth > 12) {
+      return res.status(400).json({ 
+        message: 'Invalid month specified',
+        details: 'Month must be between 1 and 12'
+      });
+    }
+
+    const startDate = moment([currentYear, currentMonth - 1, 1]).startOf('month').toDate();
+    const endDate = moment([currentYear, currentMonth - 1, 1]).endOf('month').toDate();
+
+    // Generate attendance summary for preview
+    const attendanceSummaryResult = await PayrollService.generateAttendanceSummary(startDate, endDate);
+    
+    if (!attendanceSummaryResult.success) {
+      return res.status(400).json(attendanceSummaryResult);
+    }
+
+    // Get payroll configuration
+    const configResult = await PayrollService.getPayrollConfiguration();
+    const payrollConfig = configResult.success ? configResult.configuration : PayrollService.getDefaultPayrollConfiguration();
+
+    // Calculate working days for the period
+    const workingDaysResult = await PayrollService.calculateWorkingDays(startDate, endDate);
+
+    // Check for existing payroll records
+    const existingPayrolls = await Payroll.find({
+      'payPeriod.startDate': startDate,
+      'payPeriod.endDate': endDate
+    }).select('employee status payPeriod').populate('employee', 'profile.firstName profile.lastName');
+
+    res.json({
+      success: true,
+      message: `Payroll preview generated for ${currentYear}-${currentMonth}`,
+      preview: {
+        period: {
+          year: currentYear,
+          month: currentMonth,
+          startDate,
+          endDate,
+          monthName: moment(startDate).format('MMMM YYYY')
+        },
+        attendanceSummary: attendanceSummaryResult.summary,
+        workingDays: workingDaysResult.success ? workingDaysResult : null,
+        payrollConfiguration: payrollConfig,
+        existingPayrolls: existingPayrolls.map(p => ({
+          employeeId: p.employee._id,
+          employeeName: p.employee.profile.firstName + ' ' + p.employee.profile.lastName,
+          status: p.status
+        })),
+        statistics: {
+          totalEmployees: attendanceSummaryResult.summary.length,
+          totalWorkingDays: workingDaysResult.success ? workingDaysResult.workingDays : 0,
+          existingPayrollCount: existingPayrolls.length,
+          newPayrollCount: attendanceSummaryResult.summary.length - existingPayrolls.length
+        }
+      },
+      metadata: {
+        previewGeneratedBy: req.user.id,
+        previewGeneratedAt: new Date(),
+        requestParameters: { year: currentYear, month: currentMonth }
+      }
+    });
+
+  } catch (error) {
+    console.error('Preview payroll generation error:', error);
+    res.status(500).json({ 
+      message: 'Server error while generating payroll preview',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error',
+      timestamp: new Date()
+    });
+  }
+};
+
+// Get payroll generation status and progress
+const getPayrollGenerationStatus = async (req, res) => {
+  try {
+    console.log('🔧 [DEBUG] getPayrollGenerationStatus called by user:', req.user?.email, 'role:', req.user?.role);
+    
+    // Enhanced role checking with null safety
+    if (!req.user || !['admin', 'hr'].includes(req.user.role)) {
+      console.log('🔧 [DEBUG] Access denied - user role:', req.user?.role);
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    const { year, month } = req.query;
+    
+    const currentYear = year ? parseInt(year) : moment().year();
+    const currentMonth = month ? parseInt(month) : moment().month() + 1;
+
+    console.log('🔧 [DEBUG] Query params - year:', year, 'month:', month, 'parsed to:', currentYear, currentMonth);
+
+    console.log('🔧 [DEBUG] Processing database query');
+    const startDate = moment([currentYear, currentMonth - 1, 1]).startOf('month').toDate();
+    const endDate = moment([currentYear, currentMonth - 1, 1]).endOf('month').toDate();
+
+    // Get all payroll records for period
+    const payrollRecords = await Payroll.find({
+      'payPeriod.startDate': startDate,
+      'payPeriod.endDate': endDate
+    }).populate('employee', 'profile.firstName profile.lastName employment.department')
+      .sort({ createdAt: -1 });
+
+    // Get all active employees for comparison
+    const totalActiveEmployees = await User.countDocuments({ 
+      'employment.status': 'active',
+      'employment.salary': { $exists: true, $gt: 0 }
+    });
+
+    // Calculate status breakdown
+    const statusBreakdown = payrollRecords.reduce((acc, payroll) => {
+      acc[payroll.status] = (acc[payroll.status] || 0) + 1;
+      return acc;
+    }, {});
+
+    // Calculate department breakdown
+    const departmentBreakdown = payrollRecords.reduce((acc, payroll) => {
+      const dept = payroll.employee?.employment?.department || 'Unassigned';
+      acc[dept] = (acc[dept] || 0) + 1;
+      return acc;
+    }, {});
+
+    // Calculate financial summary
+    const financialSummary = payrollRecords.reduce((acc, payroll) => {
+      acc.totalGrossEarnings += payroll.totals?.grossEarnings || 0;
+      acc.totalNetPay += payroll.totals?.netPay || 0;
+      acc.totalDeductions += payroll.totals?.totalDeductions || 0;
+      return acc;
+    }, { totalGrossEarnings: 0, totalNetPay: 0, totalDeductions: 0 });
+
+    // Get recent activity
+    const recentActivity = payrollRecords.slice(0, 5).map(payroll => ({
+      employeeName: `${payroll.employee?.profile?.firstName || 'Unknown'} ${payroll.employee?.profile?.lastName || ''}`,
+      department: payroll.employee?.employment?.department || 'Unassigned',
+      status: payroll.status,
+      netPay: payroll.totals?.netPay || 0,
+      createdAt: payroll.createdAt
+    }));
+
+    const response = {
+      success: true,
+      status: {
+        period: {
+          year: currentYear,
+          month: currentMonth,
+          startDate,
+          endDate
+        },
+        progress: {
+          totalEmployees: totalActiveEmployees,
+          processedEmployees: payrollRecords.length,
+          completionPercentage: Math.round((payrollRecords.length / totalActiveEmployees) * 100),
+          isComplete: payrollRecords.length === totalActiveEmployees
+        },
+        breakdown: {
+          byStatus: statusBreakdown,
+          byDepartment: departmentBreakdown
+        },
+        financial: financialSummary,
+        recentActivity
+      },
+      metadata: {
+        requestedBy: req.user?.id || 'anonymous',
+        requestedAt: new Date()
+      }
+    };
+
+    console.log('🔧 [DEBUG] Returning status');
+    res.json(response);
+  } catch (error) {
+    console.error('🔥 [ERROR] Get payroll generation status error:', error);
+    console.error('🔥 [ERROR] Stack trace:', error.stack);
+    res.status(500).json({ 
+      message: 'Server error while fetching payroll generation status',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error',
+      timestamp: new Date()
+    });
+  }
+};
+
+// Update payroll configuration
+const updatePayrollConfiguration = async (req, res) => {
+  try {
+    console.log('🔧 [DEBUG] updatePayrollConfiguration called by user:', req.user?.email, 'role:', req.user?.role);
+    
+    if (!req.user || !['admin', 'hr'].includes(req.user.role)) {
+      console.log('🔧 [DEBUG] Access denied - user role:', req.user?.role);
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    // Enhanced validation of configuration data
+    const configData = req.body;
+    const validationErrors = [];
+    
+    if (configData.salaryCalculation) {
+      if (configData.salaryCalculation.basis && !['working_days', 'calendar_days', 'fixed_monthly'].includes(configData.salaryCalculation.basis)) {
+        validationErrors.push('Invalid salary calculation basis');
+      }
+      if (configData.salaryCalculation.overtimeRate && (configData.salaryCalculation.overtimeRate < 1 || configData.salaryCalculation.overtimeRate > 3)) {
+        validationErrors.push('Overtime rate must be between 1 and 3');
+      }
+    }
+    
+    if (configData.absenceDeductionRules) {
+      if (configData.absenceDeductionRules.halfDayDeductionRate && (configData.absenceDeductionRules.halfDayDeductionRate < 0 || configData.absenceDeductionRules.halfDayDeductionRate > 1)) {
+        validationErrors.push('Half day deduction rate must be between 0 and 1');
+      }
+      if (configData.absenceDeductionRules.lateDeductionRate && (configData.absenceDeductionRules.lateDeductionRate < 0 || configData.absenceDeductionRules.lateDeductionRate > 1)) {
+        validationErrors.push('Late deduction rate must be between 0 and 1');
+      }
+    }
+    
+    if (validationErrors.length > 0) {
+      console.log('🔧 [DEBUG] Validation failed:', validationErrors);
+      return res.status(400).json({
+        message: 'Validation failed',
+        errors: validationErrors
+      });
+    }
+
+    console.log('🔧 [DEBUG] Calling PayrollService.updatePayrollConfiguration');
+    const result = await PayrollService.updatePayrollConfiguration(configData, req.user.id);
+
+    if (result.success) {
+      console.log('🔧 [DEBUG] PayrollService returned success');
+      res.json({
+        ...result,
+        metadata: {
+          updatedBy: req.user?.id || 'anonymous',
+          updatedAt: new Date(),
+          requestParameters: configData
+        }
+      });
+    } else {
+      console.log('🔧 [DEBUG] PayrollService returned failure:', result);
+      res.status(400).json({
+        ...result,
+        metadata: {
+          attemptedBy: req.user?.id || 'anonymous',
+          attemptedAt: new Date()
+        }
+      });
+    }
+  } catch (error) {
+    console.error('🔥 [ERROR] Update payroll configuration error:', error);
+    console.error('🔥 [ERROR] Stack trace:', error.stack);
+    res.status(500).json({ 
+      message: 'Server error while updating payroll configuration',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error',
+      timestamp: new Date()
+    });
+  }
+};
+
 module.exports = {
   createPayroll,
   getPayrolls,
@@ -640,5 +1068,11 @@ module.exports = {
   recalculatePayroll,
   getPayrollSummary,
   processBulkPayments,
-  generateEnhancedPayslip
+  generateEnhancedPayslip,
+  triggerEndOfMonthPayroll,
+  calculateWorkingDays,
+  getPayrollConfiguration,
+  updatePayrollConfiguration,
+  previewPayrollGeneration,
+  getPayrollGenerationStatus
 };

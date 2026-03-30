@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { leaveAPI } from '../../services/leaveAPI';
+import { safeSerialize } from '../../utils/safeErrorUtils';
 
 const LeaveRequestsList = ({ 
   userId = null, 
@@ -48,13 +49,13 @@ const LeaveRequestsList = ({
   };
 
   useEffect(() => {
-    console.log('LeaveRequestsList: Component mounted or props changed', {
+    console.log('LeaveRequestsList: Component mounted or props changed', safeSerialize({
       userId,
       showActions,
       showStatusTracker,
       filters,
       filtersState
-    });
+    }));
     fetchLeaves();
   }, [pagination.page, filtersState, userId]);
 
@@ -84,13 +85,18 @@ const LeaveRequestsList = ({
         status: response.status,
         data: response.data,
         leavesCount: response.data?.leaves?.length || 0,
-        pagination: response?.pagination
+        pagination: response.data?.pagination
       });
 
-      setLeaves(response.leaves || []);
+      // Handle different response structures
+      const responseData = response.data || response;
+      const leaves = responseData.leaves || [];
+      const paginationData = responseData.pagination || {};
+
+      setLeaves(leaves);
       setPagination(prev => ({
         ...prev,
-        ...response.pagination
+        ...paginationData
       }));
     } catch (error) {
       console.error('LeaveRequestsList: Error fetching leave requests:', error);

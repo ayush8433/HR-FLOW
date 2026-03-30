@@ -533,19 +533,29 @@ const clockOut = async (req, res) => {
 // Get work duration validation status for active attendance
 const getWorkDurationStatus = async (req, res) => {
   try {
-    const employeeId = req.user._id;
+    console.log('🔧 [DEBUG] getWorkDurationStatus called by user:', req.user?.email, 'role:', req.user?.role);
+    
+    const employeeId = req.user._id || req.user.id;
     const now = new Date();
     
-    // Find the most recent active attendance record
+    console.log('🔧 [DEBUG] Looking for active attendance for employee:', employeeId);
+    // Find most recent active attendance record
     const activeAttendance = await findActiveAttendance(employeeId, now);
     
     if (!activeAttendance) {
+      console.log('🔧 [DEBUG] No active attendance found for employee:', employeeId);
       return res.status(404).json({
         success: false,
-        message: 'No active attendance found'
+        message: 'No active attendance found',
+        metadata: {
+          mode: 'production',
+          employeeId: employeeId,
+          timestamp: now
+        }
       });
     }
     
+    console.log('🔧 [DEBUG] Found active attendance:', activeAttendance._id);
     // Calculate current work duration
     const currentWorkDuration = calculateWorkDuration(
       activeAttendance.clockIn.time,
@@ -689,7 +699,7 @@ const getAttendanceCalendar = async (req, res) => {
     // Calculate monthly summary
     const summary = {
       totalDays: attendances.length,
-      presentDays: attendances.filter(a => a.status === 'present').length,
+      presentDays: attendances.filter(a => a.status === 'present' || a.status === 'late').length,
       absentDays: attendances.filter(a => a.status === 'absent').length,
       lateDays: attendances.filter(a => a.status === 'late').length,
       halfDays: attendances.filter(a => a.status === 'half-day').length,
@@ -1299,7 +1309,7 @@ const getAdminDashboard = async (req, res) => {
         $group: {
           _id: null,
           totalRecords: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -1327,7 +1337,7 @@ const getAdminDashboard = async (req, res) => {
         $group: {
           _id: '$employeeInfo.employment.department',
           totalEmployees: { $addToSet: '$employee' },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -1375,7 +1385,7 @@ const getAdminDashboard = async (req, res) => {
           _id: '$employee',
           employee: { $first: '$employeeInfo' },
           totalDays: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -1894,7 +1904,7 @@ const getAttendanceAnalytics = async (req, res) => {
         $group: {
           _id: null,
           totalAttendances: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -1923,7 +1933,7 @@ const getAttendanceAnalytics = async (req, res) => {
         $group: {
           _id: '$employeeInfo.employment.department',
           totalAttendances: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -2016,7 +2026,7 @@ const getAttendanceTrends = async (req, res) => {
         $group: {
           _id: groupFormat,
           totalAttendances: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -2357,7 +2367,7 @@ const getMonthlyAttendance = async (req, res) => {
         $group: {
           _id: null,
           totalRecords: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -2468,7 +2478,7 @@ const getDateRangeAttendance = async (req, res) => {
         $group: {
           _id: null,
           totalRecords: { $sum: 1 },
-          presentDays: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
+          presentDays: { $sum: { $cond: [{ $or: [{ $eq: ['$status', 'present'] }, { $eq: ['$status', 'late'] }] }, 1, 0] } },
           absentDays: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
           lateDays: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
           halfDays: { $sum: { $cond: [{ $eq: ['$status', 'half-day'] }, 1, 0] } },
@@ -2798,6 +2808,166 @@ const manualAbsentDetection = async (req, res) => {
   }
 };
 
+// Retroactive absent detection for specific date ranges (Admin only)
+const retroactiveAbsentDetection = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Only Admin can trigger retroactive absent detection.'
+      });
+    }
+
+    const { startDate, endDate, shiftType, department } = req.body;
+    
+    // Validate required fields
+    if (!startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        message: 'Start date and end date are required'
+      });
+    }
+
+    // Validate date format and range
+    const start = moment(startDate);
+    const end = moment(endDate);
+    
+    if (!start.isValid() || !end.isValid()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid date format. Use YYYY-MM-DD format'
+      });
+    }
+
+    if (start.isAfter(end)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Start date cannot be after end date'
+      });
+    }
+
+    // Limit date range to prevent excessive processing
+    const daysDiff = end.diff(start, 'days');
+    if (daysDiff > 90) {
+      return res.status(400).json({
+        success: false,
+        message: 'Date range cannot exceed 90 days'
+      });
+    }
+
+    const attendanceScheduler = require('../services/attendanceScheduler');
+    const results = await attendanceScheduler.retroactiveAbsentDetection(
+      startDate, 
+      endDate, 
+      shiftType, 
+      department
+    );
+
+    res.json({
+      success: true,
+      message: 'Retroactive absent detection completed successfully',
+      data: {
+        processedDays: results.processedDays,
+        absentRecordsCreated: results.absentRecordsCreated,
+        errors: results.errors,
+        dateRange: {
+          startDate,
+          endDate,
+          totalDays: daysDiff + 1
+        },
+        filters: {
+          shiftType: shiftType || 'night (default)',
+          department: department || 'all'
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Retroactive absent detection error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while processing retroactive absent detection',
+      error: error.message
+    });
+  }
+};
+
+// Process absent detection for specific date ranges (Admin only)
+const processAbsentRange = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Only Admin can process absent ranges.'
+      });
+    }
+
+    const { startDate, endDate, shiftType = 'night', department = 'all' } = req.body;
+
+    // Validate input
+    if (!startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        message: 'Start date and end date are required'
+      });
+    }
+
+    const start = moment(startDate);
+    const end = moment(endDate);
+
+    if (!start.isValid() || !end.isValid()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid date format'
+      });
+    }
+
+    if (start.isAfter(end)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Start date must be before end date'
+      });
+    }
+
+    console.log(`🔧 Manual absent detection requested: ${startDate} to ${endDate}`);
+
+    const attendanceScheduler = require('../services/attendanceScheduler');
+    const results = await attendanceScheduler.retroactiveAbsentDetection(
+      startDate, 
+      endDate, 
+      shiftType, 
+      department
+    );
+
+    res.json({
+      success: true,
+      message: 'Absent range processing completed successfully',
+      results: {
+        processedDays: results.processedDays,
+        absentRecordsCreated: results.absentRecordsCreated,
+        errors: results.errors,
+        dateRange: {
+          startDate,
+          endDate,
+          totalDays: end.diff(start, 'days') + 1
+        },
+        filters: {
+          shiftType,
+          department
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Process absent range error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while processing absent range',
+      error: error.message
+    });
+  }
+};
+
 // Manual trigger for auto clock-out (Admin only)
 const manualAutoClockOut = async (req, res) => {
   try {
@@ -3013,7 +3183,7 @@ const getEmployeeAttendanceSummary = async (req, res) => {
     console.log('Aggregation result:', summary);
     
     // Calculate totals
-    const presentDays = summary.find(s => s._id === 'present')?.count || 0;
+    const presentDays = (summary.find(s => s._id === 'present')?.count || 0) + (summary.find(s => s._id === 'late')?.count || 0);
     const absentDays = summary.find(s => s._id === 'absent')?.count || 0;
     const lateArrivals = summary.find(s => s._id === 'late')?.count || 0;
     const halfDays = summary.find(s => s._id === 'half_day')?.count || 0;
@@ -3152,6 +3322,8 @@ module.exports = {
   overrideAttendanceStatus,
   getAbsentOverrides,
   manualAbsentDetection,
+  retroactiveAbsentDetection,
+  processAbsentRange,
   manualAutoClockOut,
   getSchedulerStatus,
   getEmployeeAttendance,

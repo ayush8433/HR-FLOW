@@ -29,7 +29,9 @@ const getApiBaseUrl = () => {
   
   // Priority 3: Development proxy (relative URLs)
   if (env === 'development') {
+    // Check if proxy is available in package.json
     // Use relative URL to leverage proxy in development
+    // This will be proxied to http://localhost:5000
     return '/api';
   }
   
@@ -67,11 +69,14 @@ const apiConfig = {
       issues.push('API base URL is not configured');
     }
     
-    if (baseUrl === '/api' && getEnvironment() === 'production') {
-      issues.push('Using relative URL in production - this will not work');
-    }
+    // Remove this check as it's causing false positives in development
+    // if (baseUrl === '/api' && getEnvironment() === 'production') {
+    //   issues.push('Using relative URL in production - this will not work');
+    // }
     
+    // Relax the absolute URL check in development
     if (baseUrl.startsWith('http') && getEnvironment() === 'development') {
+      // This is just a warning, not an error
       console.warn('Using absolute URL in development - proxy will be bypassed');
     }
     

@@ -142,6 +142,19 @@ const AttendanceCalendarView = ({ filters: initialFilters, onFilterChange, onEmp
     return days;
   };
 
+  const isWorkingDay = (date) => {
+    if (!date) return false;
+    
+    // Check if it's a weekday (Monday-Friday)
+    const dayOfWeek = date.getDay();
+    const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
+    
+    // For now, we'll consider weekdays as working days
+    // TODO: Add holiday checking logic here when holidays are implemented
+    
+    return isWeekday;
+  };
+
   const getAttendanceDataForDate = (date) => {
     if (!date) return null;
     // Use local date formatting to avoid timezone issues
@@ -167,7 +180,28 @@ const AttendanceCalendarView = ({ filters: initialFilters, onFilterChange, onEmp
     // Get all records for this date and aggregate them
     const dayRecords = calendarData.filter(data => data.date === dateStr);
     
-    if (dayRecords.length === 0) return null;
+    // If no records exist for this date, check if it should be a working day
+    if (dayRecords.length === 0) {
+      if (isWorkingDay(date)) {
+        // This is a working day with no attendance records = absent
+        console.log('🗓️ [CALENDAR_DEBUG] Working day with no records detected as absent:', dateStr);
+        return {
+          date: dateStr,
+          present: 0,
+          absent: 1, // Mark as absent
+          late: 0,
+          halfDay: 0,
+          onLeave: 0,
+          totalHours: 0,
+          overtimeHours: 0,
+          employees: [],
+          isAbsentDueToNoRecords: true // Flag to indicate this is calculated absent
+        };
+      } else {
+        // Weekend/holiday with no records = no data (gray)
+        return null;
+      }
+    }
     
     // Aggregate the data for the day
     const aggregated = dayRecords.reduce((acc, record) => {
@@ -204,6 +238,11 @@ const AttendanceCalendarView = ({ filters: initialFilters, onFilterChange, onEmp
   const getStatusColor = (stats) => {
     if (!stats) return 'bg-gray-100';
     
+    // Special case: working day with no records (calculated absent)
+    if (stats.isAbsentDueToNoRecords) {
+      return 'bg-red-100';
+    }
+    
     const total = stats.present + stats.absent + stats.late + stats.halfDay + stats.onLeave;
     if (total === 0) return 'bg-gray-100';
     
@@ -216,6 +255,11 @@ const AttendanceCalendarView = ({ filters: initialFilters, onFilterChange, onEmp
 
   const getStatusTextColor = (stats) => {
     if (!stats) return 'text-gray-600';
+    
+    // Special case: working day with no records (calculated absent)
+    if (stats.isAbsentDueToNoRecords) {
+      return 'text-red-800';
+    }
     
     const total = stats.present + stats.absent + stats.late + stats.halfDay + stats.onLeave;
     if (total === 0) return 'text-gray-600';
@@ -320,11 +364,11 @@ const AttendanceCalendarView = ({ filters: initialFilters, onFilterChange, onEmp
         </div>
         <div className="flex items-center">
           <div className="w-4 h-4 bg-red-100 rounded mr-2"></div>
-          <span>Poor (&lt;70%)</span>
+          <span>Poor/Absent (&lt;70% or No Records)</span>
         </div>
         <div className="flex items-center">
           <div className="w-4 h-4 bg-gray-100 rounded mr-2"></div>
-          <span>No Data</span>
+          <span>Weekend/Holiday (No Work Expected)</span>
         </div>
       </div>
 
@@ -360,9 +404,18 @@ const AttendanceCalendarView = ({ filters: initialFilters, onFilterChange, onEmp
                   </div>
                   {attendanceData && (
                     <div className={`text-xs ${getStatusTextColor(attendanceData)}`}>
-                      <div>P: {attendanceData.present}</div>
-                      <div>A: {attendanceData.absent}</div>
-                      <div>L: {attendanceData.late}</div>
+                      {attendanceData.isAbsentDueToNoRecords ? (
+                        <div className="text-center">
+                          <div>Absent</div>
+                          <div className="text-xs opacity-75">No Records</div>
+                        </div>
+                      ) : (
+                        <>
+                          <div>P: {attendanceData.present}</div>
+                          <div>A: {attendanceData.absent}</div>
+                          <div>L: {attendanceData.late}</div>
+                        </>
+                      )}
                     </div>
                   )}
                 </>
